@@ -1175,7 +1175,10 @@ def _course_results() -> None:
 def main() -> None:
     page = sidebar()
     if page == "Start here":
-        guide_start_page() if arm() == "guide" else start_page()
+        if arm() == "guide":   # a one-line "x() if c else y()" is printed as "None" by Streamlit magic
+            guide_start_page()
+        else:
+            start_page()
     elif page == GUIDE_PAGE:
         guide_page()
     elif page == PRIMER_PAGE:

@@ -431,3 +431,12 @@ def test_default_arm_is_lab():
     at = AppTest.from_file(APP, default_timeout=30).run()
     assert any(p.startswith("Scenario") for p in at.sidebar.radio(key="page").options)
     assert ("arm_assigned", '{"arm": "lab"}') in [(e["event"], e["detail"]) for e in at.session_state["events"]]
+
+
+def test_no_stray_none_on_start_pages():
+    for arm_value in (None, "guide"):
+        at = AppTest.from_file(APP, default_timeout=30)
+        if arm_value:
+            at.query_params["arm"] = arm_value
+        at.run()
+        assert not any(m.value.strip("` \n") == "None" for m in at.markdown)   # magic renders `None`
