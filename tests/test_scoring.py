@@ -356,3 +356,26 @@ def test_content_cache_refreshes_when_a_file_changes(tmp_path, monkeypatch):
     st_ = p.stat()
     os.utime(p, ns=(st_.st_atime_ns, st_.st_mtime_ns + 10**9))
     assert CC.scenario("scenario3")["support"]["label"] == "Changed" != before
+
+
+# ---------------- Milestone 3 assessments
+from metric_lab.scoring import estimate_message, score_check, score_transfer
+
+
+def test_score_check_by_outcome():
+    items = [{"id": "a", "lo": "LO1", "concept": "x", "answer": 1}, {"id": "b", "lo": "LO3", "concept": "y", "answer": 0}]
+    r = score_check({"a": 1, "b": 2}, items)
+    assert r["n_correct"] == 1 and r["by_lo"] == {"LO1": (1, 1), "LO3": (0, 1)}
+
+
+def test_estimate_message():
+    assert "well-judged" in estimate_message(7, 8, 12)
+    assert "ran ahead" in estimate_message(11, 6, 12)
+    assert "more than you gave" in estimate_message(3, 9, 12)
+    assert estimate_message(None, 5, 12) == ""
+
+
+def test_score_transfer():
+    cfg = {"plan": [{"id": "p", "answer": 1}], "charts": [{"id": "c", "answer": "none"}], "decision_answer": "iterate"}
+    r = score_transfer({"p": 1}, {"c": "guardrail"}, "iterate", cfg)
+    assert r["n_correct"] == 2 and r["n_total"] == 3 and r["by_lo"]["LO3"] == (0, 1)

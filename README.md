@@ -1,17 +1,24 @@
 # Metric Lab: BNPL Launch Review
 
-A scenario-based simulator for CS6460 (Educational Technology). Learners play an analyst at a fictional bank
-reviewing the launch of a buy now, pay later feature, and practice measuring a digital feature across
-**adoption, engagement, and value**. Harborline Bank, its products, and all data are fictional.
+A scenario-based simulator and self-paced course for CS6460 (Educational Technology). Learners play an analyst at
+**JT Morgan**, a fictional bank, reviewing the launch of **JT FlexBuy**, a buy now, pay later feature, and practice
+measuring a digital feature across **adoption, engagement, and value**. The bank, its products, and all data are
+fictional.
 
-Each scenario has three stages:
+Live app: https://metric-lab-ak4y7yphinrdtg6fdcethz.streamlit.app
 
-1. **Choose metrics:** sort 12 candidate metrics into success, guardrail, or vanity, with explained feedback.
-2. **Read the dashboard:** flag misleading patterns in synthetic launch data, name the issue type, and rate confidence.
-3. **Decide and justify:** recommend ship, iterate, or roll back, cite evidence, write a rationale, compare it with an
-   expert's, and self-assess against a four-criterion rubric.
+Each scenario has four steps:
 
-Support fades: Scenario 1 is a worked example, Scenario 2 offers hints on request, Scenario 3 offers none.
+1. **Briefing:** a memo, the learning objectives, and a committed first impression.
+2. **Choose and define metrics:** sort six candidate metrics into success, guardrail, or vanity, then build one metric
+   from its numerator, denominator, and time window.
+3. **Read the dashboard:** record observations (mark the weeks where something looks off and choose the pattern that
+   explains it); the review separates issues spotted from issues named precisely.
+4. **Decide and justify:** recommend ship, iterate, or roll back, cite evidence, compare the rationale with an
+   expert's, and rate it on a four-level rubric.
+
+Support fades: Scenario 1 is a worked example, Scenario 2 offers hints on request, and Scenario 3 has no walkthrough
+and two counted hints.
 
 ## Run locally
 
@@ -38,6 +45,27 @@ with Streamlit's `AppTest` harness.
   so they cannot drift apart.
 * **Scenario text, metrics, charts, decisions:** edit `content/scenarioN.json`. Shared labels and the rubric are in
   `content/common.json`. Run the tests afterwards; they catch broken references between content and answer keys.
+
+## The course path and the evaluation arms
+
+The app contains the whole learning experience, in sidebar order: Quick check (before), Learn the basics,
+Scenarios 1 to 3, Quick check (after), Apply it (transfer task: Instant Credit Line Increase), Reflect, and My
+results. Content lives in `content/course.json`.
+
+For the evaluation, the same app serves two arms:
+
+- **Metric Lab arm:** the normal link.
+- **Written guide arm:** the link with `?arm=guide` appended. The primer and scenarios are replaced by
+  *Read the guide* (`docs/Written_Guide.md`); everything else is identical. The activity log records the arm.
+
+`docs/Written_Guide.md` and `docs/Assessments.md` are generated from the content files, so they always match
+the app. Regenerate them after changing content:
+
+```bash
+python -m generator.make_docs
+```
+
+The evaluation plan is in `docs/Evaluation.md`.
 
 ## Deploy to Streamlit Community Cloud
 

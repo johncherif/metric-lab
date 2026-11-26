@@ -148,6 +148,32 @@ informative, but difficult and long for people without analytics background.
 A switch away from Python and Streamlit (for example, to a JavaScript front end for direct chart annotation) was
 considered and set aside for this term because of the timeline and scope; it is noted as future work.
 
+## Milestone 3: the complete experience and the evaluation (Nov 26)
+
+The proposal planned a Google Sites course around the app. The final-project instructions allow an independent
+learning app to embed the experience itself, as long as it is clear how the app is used, so the whole path now lives
+inside Metric Lab: one link for reviewers, no switching between a site and the app (split attention), and every step
+in the same activity log.
+
+| Addition | Detail | Course concept |
+|---|---|---|
+| Course path on the start page and in the sidebar | Six steps with time estimates and "Open" buttons; a progress list in the sidebar | Advance organizer; Gagné (inform learners of the objective); segmenting |
+| Quick check before and after | 12 items each, parallel forms (item n targets the same outcome and concept in a new context); "I'm not sure" option; one estimate question per form; before-check reveals nothing, after-check shows before/after and item feedback | Backward design; diagnostic and summative assessment; calibration; testing effect |
+| Transfer task: Instant Credit Line Increase | The feature named in the proposal. Part A builds the measurement plan (LO2), Part B reads three static charts from its first eight weeks (LO3, one with nothing wrong), Part C decides and writes a rationale (LO4) scored by blind raters with the scenario rubric | Transfer; constructive alignment (Biggs); Sadler |
+| Reflection | Misconception held at the start, first habit, ease, usefulness, difficulty | Metacognition; evaluation survey |
+| Results | Before / after / transfer by learning outcome | Feedback on progress (Hattie & Timperley) |
+| Written-guide arm (`?arm=guide`) | The comparison condition, generated from the same content files with static charts, so content cannot drift between arms; arm and reading time are logged | Controlled comparison; content-matched control |
+| `docs/Evaluation.md`, `docs/Assessments.md` | Evaluation plan draft (ANCOVA, Hedges' g, power table, time on task, ethics) and assessments with answer keys, rubric, and the evidence-centered design map | Evidence-centered design (Shute); Belmont principles |
+| Data notice before the first check | Voluntary, anonymous, log stays in the browser until downloaded | Ethics in researching learners |
+
+Found while building:
+
+| Finding | Change |
+|---|---|
+| Most correct answers in the first draft of the checks sat in the second position, a cue a test-wise learner could use | Options are shown in a fixed order that places the correct answer first, second, or third four times each per form; "I'm not sure" stays last. A test checks the balance |
+| The generated guide's default-rate chart drew nine overlapping lines (three segments by three products) | Charts with several products show one segment: the one the explanation refers to |
+| The evidence map first cited event names the app does not log | Corrected to the logged names (`sort_checked`, `definition_checked`, `hint_used`) |
+
 ## Known limitations (candidates for future work)
 
 * **Flags are chart-level, not line-level.** On multi-line charts (default rate by product), a flag cannot specify which
@@ -157,4 +183,5 @@ considered and set aside for this term because of the timeline and scope; it is 
   testers find it unfair.
 * **Progress lives in the browser tab.** Refreshing clears it; learners are told to download their log first.
 * **The single confidence rating is per scenario, not per concept.** The blind-spot pattern infers concepts from what was missed; a learner who is sure about one issue but unsure about another cannot say so.
+* **The two check forms have not been piloted for equal difficulty.** Planned before the main study.
 * **Rationales are self-assessed.** Expert scoring of rationales happens in the evaluation, not in the app.

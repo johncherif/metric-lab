@@ -302,3 +302,132 @@ def test_products_reference_available_during_exercises():
     labels = [e.label for e in at.expander]
     assert labels.count("The three JT FlexBuy products") >= 2          # sidebar and dashboard
     assert "What do these patterns mean?" in labels and "How to read these charts" in labels
+
+
+# ---------------- Milestone 3: the full course path inside the app
+COURSE = json.loads((ROOT / "content" / "course.json").read_text())
+
+
+def _goto(at, page):
+    at.sidebar.radio(key="page").set_value(page).run()
+
+
+def _answer_check(at, form, right=True):
+    for it in COURSE["forms"][form]:
+        at.radio(key=f"{form}_{it['id']}").set_value(it["answer"] if right else len(it["options"]))
+    at.radio(key=f"{form}_estimate").set_value(6)
+
+
+def test_full_course_path_pre_post_transfer_reflect():
+    at = AppTest.from_file(APP, default_timeout=30).run()
+    pages = at.sidebar.radio(key="page").options
+    assert pages[:3] == ["Start here", "Quick check (before)", "Learn the basics"]
+    assert pages[-4:] == ["Quick check (after)", "Apply it: a new feature", "Reflect", "My results"]
+    assert len([b for b in at.button if b.key and b.key.startswith("path_")]) == len(COURSE["path"])
+
+    # pre-check: everything "not sure"; no answers revealed
+    _goto(at, "Quick check (before)")
+    at.button[0].click().run()                          # submit with nothing answered
+    assert any("Answer every question" in w.value for w in at.warning)
+    _answer_check(at, "pre", right=False)
+    at.button[0].click().run()
+    assert not at.exception
+    assert any("Saved" in s.value for s in at.success)
+    assert not any("Worth another look" in w.value for w in at.warning)
+
+    # post-check: all right, with before/after comparison and per-item feedback
+    _goto(at, "Quick check (after)")
+    _answer_check(at, "post", right=True)
+    at.button[0].click().run()
+    m = {x.label: x.value for x in at.metric}
+    assert m["After"] == "12 of 12" and m["Before"] == "0 of 12" and m["Change"] == "+12"
+    assert any("Confidence" in md.value or "more than you gave" in md.value for md in at.markdown)
+
+    # transfer task
+    _goto(at, "Apply it: a new feature")
+    tr = COURSE["transfer"]
+    for p in tr["plan"]:
+        at.radio(key=f"tr_plan_{p['id']}").set_value(p["answer"])
+    for ch in tr["charts"]:
+        at.selectbox(key=f"tr_ch_{ch['id']}").set_value(ch["answer"])
+    at.radio(key="tr_dec").set_value(tr["decision_answer"])
+    at.radio(key="tr_self").set_value(3)
+    at.text_area(key="tr_rat").input("too short").run()
+    _btn(at, "tr_submit").click().run()
+    assert any("at least" in w.value for w in at.warning)
+    at.text_area(key="tr_rat").input(" ".join(["word"] * 20)).run()
+    _btn(at, "tr_submit").click().run()
+    assert not at.exception
+    assert {x.label: x.value for x in at.metric}["Auto-scored parts"] == "8 of 8"
+
+    # reflection
+    _goto(at, "Reflect")
+    for q in COURSE["reflect"]:
+        if q["type"] == "choice":
+            at.radio(key=f"ref_{q['id']}").set_value(q["options"][0])
+        elif q["type"] == "scale":
+            at.radio(key=f"ref_{q['id']}").set_value(4)
+        else:
+            at.text_input(key=f"ref_{q['id']}").input("Check the denominator")
+    at.run()
+    at.button[0].click().run()
+    assert any("Thank you" in s.value for s in at.success)
+
+    # results and log
+    _goto(at, "My results")
+    assert not at.exception
+    assert any("0 of 12 before, 12 of 12 after" in md.value for md in at.markdown)
+    events = [e["event"] for e in at.session_state["events"]]
+    for ev in ("check_submitted", "transfer_submitted", "reflection_submitted"):
+        assert ev in events
+
+
+def test_course_content_integrity():
+    common = json.loads((ROOT / "content" / "common.json").read_text())
+    pre, post = COURSE["forms"]["pre"], COURSE["forms"]["post"]
+    assert len(pre) == len(post) == 12
+    for a, b in zip(pre, post):                          # parallel forms: same outcome and concept, item by item
+        assert (a["id"], a["lo"], a["concept"]) == (b["id"], b["lo"], b["concept"])
+        assert a["q"] != b["q"]
+        for it in (a, b):
+            assert 0 <= it["answer"] < len(it["options"])
+    tr = COURSE["transfer"]
+    for ch in tr["charts"]:
+        assert ch["answer"] in list(common["issue_types"]) + ["none"]
+    assert tr["decision_answer"] in common["decisions"]
+    pages = {"Quick check (before)", "Learn the basics", "Scenario 1: Adoption", "Quick check (after)",
+             "Apply it: a new feature", "Reflect"}
+    assert {p["page"] for p in COURSE["path"]} <= pages
+
+
+def test_answer_positions_are_not_a_cue():
+    at = AppTest.from_file(APP, default_timeout=30).run()
+    _goto(at, "Quick check (before)")
+    positions = []
+    for it in COURSE["forms"]["pre"]:
+        opts = [o.replace("\\$", "$") for o in at.radio(key=f"pre_{it['id']}").options]
+        positions.append(opts.index(it["options"][it["answer"]]))
+        assert opts[-1] == COURSE["not_sure"]
+    assert len(set(positions)) >= 2 and max(positions.count(p) for p in set(positions)) <= 8
+
+
+def test_guide_arm_replaces_scenarios_and_logs_arm():
+    at = AppTest.from_file(APP, default_timeout=30)
+    at.query_params["arm"] = "guide"
+    at.run()
+    pages = at.sidebar.radio(key="page").options
+    assert "Read the guide" in pages and not any(p.startswith("Scenario") for p in pages)
+    assert "Learn the basics" not in pages                     # primer content is inside the guide instead
+    _goto(at, "Read the guide")
+    assert not at.exception and len(at.markdown) > 10
+    _btn(at, "guide_done_btn").click().run()
+    assert at.sidebar.radio(key="page").value == "Quick check (after)"
+    events = [(e["event"], e["detail"]) for e in at.session_state["events"]]
+    assert ("arm_assigned", '{"arm": "guide"}') in events
+    assert any(e == "guide_finished" for e, _ in events)
+
+
+def test_default_arm_is_lab():
+    at = AppTest.from_file(APP, default_timeout=30).run()
+    assert any(p.startswith("Scenario") for p in at.sidebar.radio(key="page").options)
+    assert ("arm_assigned", '{"arm": "lab"}') in [(e["event"], e["detail"]) for e in at.session_state["events"]]

@@ -278,3 +278,48 @@ def confidence_pattern(rows: list[dict], lesson_for_issue: dict[str, str]) -> di
     missed = {k: v for k, v in missed.items() if k not in blind}
     as_list = lambda d: [{"issue": k, "scenarios": v, "lesson": lesson_for_issue.get(k)} for k, v in d.items()]
     return {"blind_spots": as_list(blind), "missed": as_list(missed), "shown": as_list(shown)}
+
+
+
+# ---------------------------------------------------------------- Course assessments (Milestone 3)
+def score_check(answers: dict, items: list[dict], not_sure: int | None = None) -> dict:
+    """Score a pre- or post-check. answers maps item id -> chosen option index (or None / not-sure index).
+    Unanswered and "not sure" count as incorrect. Also returns a score per learning outcome."""
+    results, by_lo = [], {}
+    for it in items:
+        a = answers.get(it["id"])
+        ok = a is not None and a != not_sure and a == it["answer"]
+        results.append({"id": it["id"], "lo": it["lo"], "concept": it["concept"], "chosen": a, "correct": ok,
+                        "not_sure": a == not_sure})
+        c, t = by_lo.get(it["lo"], (0, 0))
+        by_lo[it["lo"]] = (c + ok, t + 1)
+    n = sum(r["correct"] for r in results)
+    return {"n_correct": n, "n_total": len(items), "score": n / len(items) if items else 0.0,
+            "by_lo": by_lo, "results": results, "n_not_sure": sum(r["not_sure"] for r in results)}
+
+
+def estimate_message(estimate: int | None, actual: int, total: int) -> str:
+    """One calibration question per check: how many do you think you got right?"""
+    if estimate is None:
+        return ""
+    gap = estimate - actual
+    if abs(gap) <= 1:
+        return f"You estimated {estimate} of {total} and got {actual}: a well-judged estimate."
+    if gap > 0:
+        return (f"You estimated {estimate} of {total} and got {actual}. Confidence ran ahead of results; the "
+                "missed questions below are worth a second look.")
+    return f"You estimated {estimate} of {total} and got {actual}: you know more than you gave yourself credit for."
+
+
+def score_transfer(plan: dict, charts: dict, decision: str | None, cfg: dict) -> dict:
+    """Auto-scored parts of the transfer task: the measurement plan (LO2), chart patterns (LO3), and the
+    decision (LO4). The written rationale is scored separately by a reviewer with the scenario rubric."""
+    plan_res = [{"id": p["id"], "correct": plan.get(p["id"]) == p["answer"]} for p in cfg["plan"]]
+    chart_res = [{"id": ch["id"], "correct": charts.get(ch["id"]) == ch["answer"]} for ch in cfg["charts"]]
+    dec_ok = decision == cfg["decision_answer"]
+    n = sum(r["correct"] for r in plan_res) + sum(r["correct"] for r in chart_res) + dec_ok
+    total = len(plan_res) + len(chart_res) + 1
+    return {"plan": plan_res, "charts": chart_res, "decision_correct": dec_ok, "n_correct": n, "n_total": total,
+            "by_lo": {"LO2": (sum(r["correct"] for r in plan_res), len(plan_res)),
+                      "LO3": (sum(r["correct"] for r in chart_res), len(chart_res)),
+                      "LO4": (int(dec_ok), 1)}}

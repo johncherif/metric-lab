@@ -5,8 +5,10 @@ Run locally:  streamlit run streamlit_app.py
 from __future__ import annotations
 
 import random
+import re
 import time
 from functools import partial
+from pathlib import Path
 
 import pandas as pd
 import streamlit as st
@@ -24,6 +26,22 @@ ROLE_NOUNS = COMMON["role_nouns"]   # "This is a guardrail." reads better than t
 CONF_LEVELS = COMMON["confidence_levels"]
 MIN_WORDS = 15                      # lowered after peer feedback that writing felt like a language test
 PRIMER = C.primer()
+COURSE = C.course()
+PRE_PAGE, POST_PAGE = "Quick check (before)", "Quick check (after)"
+TRANSFER_PAGE, REFLECT_PAGE = "Apply it: a new feature", "Reflect"
+GUIDE_PAGE = "Read the guide"
+GUIDE_FILE = Path(__file__).parent / "docs" / "Written_Guide.md"
+
+
+def arm() -> str:
+    """Evaluation arm, set by the study link: ?arm=guide shows the written guide in place of the scenarios
+    (the comparison condition); anything else is the full Metric Lab experience."""
+    a = st.query_params.get("arm", "lab")
+    a = "guide" if a == "guide" else "lab"
+    if st.session_state.get("arm_logged") != a:
+        st.session_state["arm_logged"] = a
+        log("course", "start", "arm_assigned", arm=a)
+    return a
 PRIMER_PAGE = PRIMER["title"]
 LESSONS = {l["id"]: l for l in PRIMER["lessons"]}
 LESSON_FOR_ISSUE = {i: l["id"] for l in PRIMER["lessons"] for i in l["issue_types"]}
@@ -62,6 +80,17 @@ def shuffled(items: list, seed: str) -> list:
     out = list(items)
     random.Random(seed).shuffle(out)
     return out
+
+
+_POSITIONS = [2, 0, 1, 1, 2, 0, 0, 1, 2, 2, 1, 0]   # where the answer lands, item by item: balanced, no pattern
+
+
+def balanced_order(n_options: int, answer: int, k: int) -> list[int]:
+    """Option indices in display order, with the correct answer placed at a balanced position for item k.
+    Values stay the original indices, so scoring is unchanged."""
+    target = _POSITIONS[k % len(_POSITIONS)] % n_options
+    others = [i for i in range(n_options) if i != answer]
+    return others[:target] + [answer] + others[target:]
 
 
 def plain(text: str) -> str:
@@ -104,13 +133,23 @@ def glossary_expander(where=st) -> None:
 def sidebar() -> str:
     st.sidebar.markdown("## Metric Lab")
     st.sidebar.caption("Launch review simulator. JT Morgan, JT FlexBuy, and all data are fictional.")
-    pages = ["Start here", PRIMER_PAGE] + [s["title"] for s in C.scenarios()] + ["My results"]
+    middle = [GUIDE_PAGE] if arm() == "guide" else [PRIMER_PAGE] + [s["title"] for s in C.scenarios()]
+    pages = ["Start here", PRE_PAGE] + middle + [POST_PAGE, TRANSFER_PAGE, REFLECT_PAGE, "My results"]
     page = st.sidebar.radio("Go to", pages, key="page")
     st.sidebar.divider()
-    for s in C.scenarios():
+    st.sidebar.markdown("**Your progress**")
+    a = assess()
+    lines = [("Quick check (before)", "pre" in a)]
+    if arm() == "guide":
+        lines.append(("Read the guide", st.session_state.get("guide_done", False)))
+    for s in (C.scenarios() if arm() == "lab" else []):
         stg = state(s["id"])["stage"]
-        done = stg == "summary"
-        st.sidebar.markdown(f"{'**Done**' if done else STAGE_LABELS[STAGES.index(stg)]} · {s['title'].split(':')[0]}")
+        lines.append((s["title"].split(":")[0], "Done" if stg == "summary" else
+                      ("Not started" if stg == "brief" else STAGE_LABELS[STAGES.index(stg)])))
+    lines += [("Quick check (after)", "post" in a), ("Apply it", "transfer" in a), ("Reflect", "reflect" in a)]
+    for name, status in lines:
+        status = ("Done" if status else "Not started") if isinstance(status, bool) else status
+        st.sidebar.markdown(f"{'**Done**' if status == 'Done' else status} · {name}")
     st.sidebar.divider()
     glossary_expander(st.sidebar)
     products_expander(st.sidebar)
@@ -122,6 +161,43 @@ def sidebar() -> str:
 
 
 # ------------------------------------------------------------------ start page
+def guide_start_page() -> None:
+    st.title("Measuring a Digital Feature")
+    st.write("Welcome. This short course teaches how to judge whether a new digital feature is working, using a "
+             "fictional bank's buy now, pay later launch as the example. It takes about 70 minutes, and you can "
+             "do it in short sessions.")
+    st.subheader("Your path")
+    steps = [(PRE_PAGE, 5, "Shows what you already know."), (GUIDE_PAGE, 45, "The study material."),
+             (POST_PAGE, 5, "The same ideas in new situations."), (TRANSFER_PAGE, 10, "Apply it to a new feature."),
+             (REFLECT_PAGE, 3, "A few quick questions.")]
+    for i, (page, minutes, why) in enumerate(steps, 1):
+        c1, c2 = st.columns([4, 1])
+        c1.markdown(f"**{i}. {page}** · about {minutes} min  \n{why}")
+        c2.button("Open", key=f"gpath_{i}", on_click=_go(page), width="stretch")
+
+
+def guide_page() -> None:
+    """The comparison condition: the same content as Metric Lab, as static text and charts."""
+    if "guide_t0" not in st.session_state:
+        st.session_state["guide_t0"] = time.time()
+        log("course", "guide", "guide_opened")
+    text = GUIDE_FILE.read_text() if GUIDE_FILE.exists() else "The guide is missing."
+    for block in re.split(r"(!\[[^\]]*\]\([^)]+\))", text):
+        m = re.match(r"!\[([^\]]*)\]\(([^)]+)\)", block)
+        if m:
+            st.image(str(GUIDE_FILE.parent / m.group(2)), caption=None, width="stretch")
+        elif block.strip():
+            st.markdown(C.md(block))
+    if not st.session_state.get("guide_done"):
+        st.button("I've finished reading", type="primary", key="guide_done_btn", on_click=_finish_guide)
+
+
+def _finish_guide() -> None:
+    st.session_state["guide_done"] = True
+    log("course", "guide", "guide_finished", seconds=round(time.time() - st.session_state.get("guide_t0", time.time())))
+    st.session_state["page"] = POST_PAGE
+
+
 def start_page() -> None:
     st.title("Metric Lab: JT FlexBuy Launch Review")
     st.write("You are an analyst at **JT Morgan**, a fictional bank that has launched **JT FlexBuy**, a buy now, "
@@ -130,9 +206,18 @@ def start_page() -> None:
              "make a recommendation, the way a real launch review works.")
     st.write("Reading data well is a skill built through practice, not a talent you either have or do not. "
              "This is a low-stakes place to practice it.")
-    st.info(f"**New to dashboards?** Start with **{PRIMER_PAGE}** in the sidebar: seven short, plain-language "
-            "lessons (about 10 minutes) on the ideas the scenarios use. If you read dashboards at work, you can "
-            "go straight to Scenario 1 and come back to a lesson whenever the review points you to one.")
+    total = sum(step["minutes"] for step in COURSE["path"])
+    st.subheader(f"Your path (about {total} minutes, in short sessions if you like)")
+    for i, step in enumerate(COURSE["path"], 1):
+        c1, c2 = st.columns([4, 1])
+        c1.markdown(f"**{i}. {step['step']}** · about {step['minutes']} min  \n{step['why']}")
+        c2.button("Open", key=f"path_{i}", on_click=lambda p=step["page"]: st.session_state.update(page=p),
+                  width="stretch")
+    st.caption("Your progress is shown in the sidebar. Every step is optional, but the checks before and after "
+               "show you what changed.")
+    st.info(f"**New to dashboards?** Take **{PRIMER_PAGE}** (step 2) before the scenarios: seven short, "
+            "plain-language lessons on the ideas the scenarios use. If you read dashboards at work, you can go "
+            "straight to Scenario 1 and come back to a lesson whenever the review points you to one.")
     st.button(f"Open {PRIMER_PAGE}", key="start_primer", on_click=lambda: st.session_state.update(page=PRIMER_PAGE))
     st.subheader("The three JT FlexBuy products")
     st.table(PRODUCTS)
@@ -782,6 +867,7 @@ def results_page() -> None:
     st.table(pd.DataFrame(rows, columns=["Scenario", "Status", "Metrics sorted", "Metric built", "Issues spotted",
                                          "Sure you found everything?"]).set_index("Scenario"))
     _confidence_pattern()
+    _course_results()
     st.download_button("Download activity log (CSV)", to_csv(), "metric_lab_log.csv", "text/csv", key="dl_results")
 
 
@@ -883,12 +969,225 @@ def _primer_figure(ch: dict):
     return fig
 
 
+# ------------------------------------------------------------------ course assessments (Milestone 3)
+def assess() -> dict:
+    return st.session_state.setdefault("assess", {})
+
+
+def _go(page: str):
+    return lambda: st.session_state.update(page=page)
+
+
+def check_page(form: str) -> None:
+    """Pre- and post-check: parallel forms (same outcome and concept per item, new contexts)."""
+    items, a = COURSE["forms"][form], assess()
+    pre = form == "pre"
+    st.title(PRE_PAGE if pre else POST_PAGE)
+    st.write(COURSE["check_intro_pre"] if pre else COURSE["check_intro_post"])
+    if pre:
+        with st.expander("About your data (please read)", expanded=form not in assess()):
+            st.write(COURSE["consent"])
+    not_sure = COURSE["not_sure"]
+    if form in a:
+        _check_result(form)
+        return
+    if not pre and "pre" not in a:
+        st.caption("Tip: the before-check is in the sidebar. Without it, you'll see this score but no comparison.")
+    order = shuffled(items, f"check_{form}")    # stable shuffle; the parallel item is in a different position
+    with st.form(f"check_{form}"):
+        for n, it in enumerate(order, 1):
+            opts = it["options"] + [not_sure]
+            # Options in a fixed, balanced order per item ("not sure" stays last), so the answer's position
+            # carries no cue; values are the original indices, so scoring is unchanged.
+            k = int(it["id"].lstrip("q")) - 1
+            order_idx = balanced_order(len(it["options"]), it["answer"], k + (5 if form == "post" else 0)) \
+                + [len(it["options"])]
+            st.radio(f"**{n}.** {it['q']}", order_idx, index=None, key=f"{form}_{it['id']}",
+                     format_func=lambda k, o=opts: o[k])
+        st.radio("Last one: how many of these 12 do you think you got right?", list(range(13)), index=None,
+                 horizontal=True, key=f"{form}_estimate")
+        sent = st.form_submit_button("Submit", type="primary")
+    if sent:
+        answers = {it["id"]: st.session_state.get(f"{form}_{it['id']}") for it in items}
+        if any(v is None for v in answers.values()):
+            st.warning("Answer every question first. \"I'm not sure\" is a fine answer.")
+            return
+        res = S.score_check(answers, items, not_sure=None)
+        for r, it in zip(res["results"], items):   # "not sure" is the last option of each item
+            r["not_sure"] = r["chosen"] == len(it["options"])
+            r["correct"] = r["correct"] and not r["not_sure"]
+        res["n_not_sure"] = sum(r["not_sure"] for r in res["results"])
+        res["estimate"] = st.session_state.get(f"{form}_estimate")
+        a[form] = res
+        log("course", form, "check_submitted", n_correct=res["n_correct"], n_total=res["n_total"],
+            estimate=res["estimate"], not_sure=res["n_not_sure"],
+            answers={r["id"]: r["chosen"] for r in res["results"]}, by_lo=res["by_lo"])
+        st.rerun()
+
+
+def _check_result(form: str) -> None:
+    a, items = assess(), COURSE["forms"][form]
+    res = a[form]
+    if form == "pre":
+        st.success(f"Saved. You'll see your results at the end, next to your after-check. "
+                   f"({res['n_not_sure']} answered \"not sure\": that's useful information, not a mistake.)")
+        c1, c2 = st.columns(2)
+        c1.button(f"Next: {PRIMER_PAGE}", type="primary", key="pre_next_primer", on_click=_go(PRIMER_PAGE),
+                  width="stretch")
+        c2.button("Skip to Scenario 1", key="pre_next_s1", on_click=_go(C.scenarios()[0]["title"]), width="stretch")
+        return
+    pre = a.get("pre")
+    c1, c2, c3 = st.columns(3)
+    c1.metric("After", f"{res['n_correct']} of {res['n_total']}")
+    if pre:
+        c2.metric("Before", f"{pre['n_correct']} of {pre['n_total']}")
+        c3.metric("Change", f"{res['n_correct'] - pre['n_correct']:+d}")
+    if msg := S.estimate_message(res.get("estimate"), res["n_correct"], res["n_total"]):
+        st.write(msg)
+    st.subheader("Question by question")
+    by_id = {it["id"]: it for it in items}
+    for r in res["results"]:
+        it = by_id[r["id"]]
+        head = f"**{it['q']}**  \nAnswer: {it['options'][it['answer']]}. {it['why']}"
+        (st.success if r["correct"] else st.warning)(("Right. " if r["correct"] else "Worth another look. ") + head)
+    st.button(f"Next: {TRANSFER_PAGE}", type="primary", key="post_next", on_click=_go(TRANSFER_PAGE))
+
+
+def transfer_page() -> None:
+    """Transfer task in a new context (Instant Credit Line Increase): plan (LO2), read (LO3), decide (LO4)."""
+    cfg, a = COURSE["transfer"], assess()
+    st.title(TRANSFER_PAGE)
+    st.subheader(cfg["title"])
+    with st.container(border=True):
+        st.write(cfg["memo"])
+    done = "transfer" in a
+    st.markdown(f"**{cfg['plan_intro']}**")
+    for p in cfg["plan"]:
+        st.radio(p["label"], balanced_order(len(p["options"]), p["answer"], 3 * list(cfg["plan"]).index(p) + 1),
+                 index=None,
+                 key=f"tr_plan_{p['id']}", disabled=done, format_func=lambda k, o=p["options"]: o[k])
+    st.markdown(f"**{cfg['review_intro']}**")
+    choices = list(ISSUES) + ["none"]
+    names = {**ISSUES, "none": "Nothing misleading here"}
+    patterns_expander(st)
+    for ch in cfg["charts"]:
+        st.markdown(f"*{ch['title']}*")
+        st.plotly_chart(_primer_figure(ch), key=f"tr_chart_{ch['id']}",
+                        config={"displayModeBar": False, "staticPlot": True}, alt=ch["title"])
+        st.selectbox("Which pattern best explains this chart?", choices, index=None, format_func=names.get,
+                     placeholder="Choose a pattern", key=f"tr_ch_{ch['id']}", disabled=done)
+    st.markdown(f"**Part C. {cfg['decision_q']}**")
+    st.radio("Your recommendation", list(DECISIONS), format_func=DECISIONS.get, index=None, key="tr_dec",
+             disabled=done)
+    if not done:
+        st.button("Fill in sentence starters", key="tr_starters",
+                  on_click=lambda: st.session_state.update(tr_rat=plain(C.md(COMMON["sentence_starters"]))))
+        st.text_area(cfg["rationale_prompt"], key="tr_rat", height=120)
+        st.radio("Which level fits your rationale?", [1, 2, 3, 4], index=None, key="tr_self",
+                 format_func=lambda lv: f"{lv}. {COMMON['self_levels'][lv - 1]}")
+        if st.button("Submit", type="primary", key="tr_submit"):
+            plan = {p["id"]: st.session_state.get(f"tr_plan_{p['id']}") for p in cfg["plan"]}
+            charts = {ch["id"]: st.session_state.get(f"tr_ch_{ch['id']}") for ch in cfg["charts"]}
+            text = st.session_state.get("tr_rat") or ""
+            missing = [k for k, v in {**plan, **charts}.items() if v is None]
+            if missing or not st.session_state.get("tr_dec") or st.session_state.get("tr_self") is None:
+                st.warning("Answer every part, choose a recommendation, and rate your rationale first.")
+            elif S.word_count(text) < MIN_WORDS or "[" in text:
+                st.warning(f"Write at least {MIN_WORDS} words of your own (replace any bracketed starters).")
+            else:
+                plan_idx = {p["id"]: plan[p["id"]] for p in cfg["plan"]}
+                res = S.score_transfer(plan_idx, charts, st.session_state["tr_dec"], cfg)
+                res.update(rationale=text, self_level=st.session_state["tr_self"])
+                a["transfer"] = res
+                log("course", "transfer", "transfer_submitted", plan=plan_idx, charts=charts,
+                    decision=st.session_state["tr_dec"], rationale=text, self_level=res["self_level"],
+                    n_correct=res["n_correct"], n_total=res["n_total"], by_lo=res["by_lo"])
+                st.rerun()
+        return
+    res = a["transfer"]
+    st.divider()
+    st.subheader("How you did")
+    st.metric("Auto-scored parts", f"{res['n_correct']} of {res['n_total']}",
+              help="Your written rationale is scored separately by a reviewer, with the same rubric as the scenarios.")
+    for p, r in zip(cfg["plan"], res["plan"]):
+        (st.success if r["correct"] else st.warning)(
+            f"**{p['label']}:** {p['options'][p['answer']]}. {p['why']}")
+    for ch, r in zip(cfg["charts"], res["charts"]):
+        (st.success if r["correct"] else st.warning)(f"**{ch['title']}:** {names[ch['answer']]}. {ch['why']}")
+    (st.success if res["decision_correct"] else st.warning)(
+        f"**Recommendation:** {DECISIONS[cfg['decision_answer']]}. {cfg['decision_why']}")
+    st.markdown(f"**Your rationale** (rated level {res['self_level']} by you):  \n{res['rationale']}")
+    st.button(f"Next: {REFLECT_PAGE}", type="primary", key="tr_next", on_click=_go(REFLECT_PAGE))
+
+
+def reflect_page() -> None:
+    st.title(REFLECT_PAGE)
+    a = assess()
+    if "reflect" in a:
+        st.success("Thank you. Your full results are on the next page, and you can download your activity log "
+                   "there.")
+        st.button("See my results", type="primary", key="ref_next", on_click=_go("My results"))
+        return
+    with st.form("reflect"):
+        for q in COURSE["reflect"]:
+            k = f"ref_{q['id']}"
+            if q["type"] == "choice":
+                st.radio(q["q"], q["options"], index=None, key=k)
+            elif q["type"] == "text":
+                st.text_input(q["q"], key=k)
+            else:
+                st.radio(q["q"], [1, 2, 3, 4, 5], index=None, horizontal=True, key=k,
+                         help=f"1 = {q['low']}, 5 = {q['high']}")
+        sent = st.form_submit_button("Submit", type="primary")
+    if sent:
+        ans = {q["id"]: st.session_state.get(f"ref_{q['id']}") for q in COURSE["reflect"]}
+        a["reflect"] = ans
+        log("course", "reflect", "reflection_submitted", **ans)
+        st.rerun()
+
+
+def _course_results() -> None:
+    a = assess()
+    st.subheader("Before and after")
+    if not a:
+        st.caption("Take the quick checks and the transfer task to see your progress here.")
+        return
+    rows = []
+    for lo, text in COURSE["outcomes"].items():
+        def cell(key):
+            res = a.get(key)
+            if not res or lo not in res["by_lo"]:
+                return ""
+            c, t = res["by_lo"][lo]
+            return f"{c}/{t}"
+        rows.append([text, cell("pre"), cell("post"), cell("transfer")])
+    st.table(pd.DataFrame(rows, columns=["Learning outcome", "Before", "After", "Apply it"]).set_index(
+        "Learning outcome"))
+    pre, post = a.get("pre"), a.get("post")
+    if pre and post:
+        st.write(f"Quick check: **{pre['n_correct']} of 12 before, {post['n_correct']} of 12 after** "
+                 f"({post['n_correct'] - pre['n_correct']:+d}).")
+    if t := a.get("transfer"):
+        st.write(f"Apply it: **{t['n_correct']} of {t['n_total']}** auto-scored parts; your rationale awaits a "
+                 "reviewer's rating.")
+
+
 def main() -> None:
     page = sidebar()
     if page == "Start here":
-        start_page()
+        guide_start_page() if arm() == "guide" else start_page()
+    elif page == GUIDE_PAGE:
+        guide_page()
     elif page == PRIMER_PAGE:
         primer_page()
+    elif page == PRE_PAGE:
+        check_page("pre")
+    elif page == POST_PAGE:
+        check_page("post")
+    elif page == TRANSFER_PAGE:
+        transfer_page()
+    elif page == REFLECT_PAGE:
+        reflect_page()
     elif page == "My results":
         results_page()
     else:

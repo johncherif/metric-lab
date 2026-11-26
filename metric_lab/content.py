@@ -36,7 +36,7 @@ def md(text: str) -> str:
 
 # Machine-read values that must never be escaped: "yfmt" is a Plotly/d3 number format such as
 # "$,.0f" (escaping it broke the dollar axes in Scenario 3, found in live testing).
-_RAW_KEYS = {"yfmt", "id", "col", "num", "den", "kind", "issue", "role", "x_labels", "issue_types"}
+_RAW_KEYS = {"yfmt", "id", "col", "num", "den", "kind", "issue", "role", "x_labels", "issue_types", "lo", "concept", "answer", "decision_answer", "page", "type", "values"}
 
 
 def _escape(obj, path=()):
@@ -62,6 +62,16 @@ def _scenarios(_v) -> list[dict]:
 
 def scenario(sid: str) -> dict:
     return next(s for s in scenarios() if s["id"] == sid)
+
+
+def course() -> dict:
+    """Course path, pre/post checks, transfer task, and reflection (Milestone 3)."""
+    return _course(_version())
+
+
+@lru_cache(maxsize=4)
+def _course(_v) -> dict:
+    return _escape(json.loads((ROOT / "content" / "course.json").read_text()))
 
 
 def primer() -> dict:

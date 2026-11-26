@@ -1,0 +1,591 @@
+{
+  "outcomes": {
+    "LO1": "Classify a metric's role: success, guardrail, or vanity (Understand)",
+    "LO2": "Construct a measurement plan: numerator, denominator, time window, and guardrails (Apply)",
+    "LO3": "Detect misleading patterns in dashboard data (Analyze)",
+    "LO4": "Recommend ship, iterate, or roll back from the evidence (Evaluate)"
+  },
+  "path": [
+    {
+      "step": "Quick check (before)",
+      "minutes": 5,
+      "page": "Quick check (before)",
+      "why": "Shows what you already know, so you can see your progress at the end."
+    },
+    {
+      "step": "Learn the basics",
+      "minutes": 10,
+      "page": "Learn the basics",
+      "why": "Optional plain-language lessons. Recommended if you don't read dashboards at work."
+    },
+    {
+      "step": "Scenarios 1 to 3",
+      "minutes": 45,
+      "page": "Scenario 1: Adoption",
+      "why": "The practice: review a realistic launch, with support that fades as you go."
+    },
+    {
+      "step": "Quick check (after)",
+      "minutes": 5,
+      "page": "Quick check (after)",
+      "why": "The same ideas in new situations."
+    },
+    {
+      "step": "Apply it: a new feature",
+      "minutes": 10,
+      "page": "Apply it: a new feature",
+      "why": "Plan how you would measure a different feature, then review its first weeks."
+    },
+    {
+      "step": "Reflect",
+      "minutes": 3,
+      "page": "Reflect",
+      "why": "A few quick questions about what changed for you."
+    }
+  ],
+  "not_sure": "I'm not sure",
+  "check_intro_pre": "Twelve quick questions, about five minutes. There is no penalty for guessing, and \"I'm not sure\" is a fine answer: this only shows your starting point. You will see how you did at the end.",
+  "check_intro_post": "Twelve quick questions on the same ideas, in new situations. Answer from what you now know. You will see your before and after scores right away.",
+  "forms": {
+    "pre": [
+      {
+        "id": "q1",
+        "lo": "LO1",
+        "concept": "vanity",
+        "q": "A shopping app adds a \"Share to social\" button. Which number is a vanity metric for it?",
+        "options": [
+          "How many times the button was shown",
+          "The share rate among users who saw the button",
+          "The app-uninstall rate after launch"
+        ],
+        "answer": 0,
+        "why": "Impressions rise whenever the button is shown more, whether or not anyone uses it."
+      },
+      {
+        "id": "q2",
+        "lo": "LO1",
+        "concept": "guardrail",
+        "q": "A meal-kit app launches one-click reordering. Which metric is the best guardrail?",
+        "options": [
+          "Reorders per week",
+          "The rate of cancelled or refunded orders",
+          "App opens per day"
+        ],
+        "answer": 1,
+        "why": "A guardrail must not get worse while you grow: easier reordering should not create more regretted orders."
+      },
+      {
+        "id": "q3",
+        "lo": "LO1",
+        "concept": "success",
+        "q": "A streaming service turns on autoplay to help people watch more of what they enjoy. Which is the best success metric?",
+        "options": [
+          "Total autoplays started",
+          "The share of autoplayed episodes watched past halfway",
+          "The number of shows in the catalog"
+        ],
+        "answer": 1,
+        "why": "It measures the goal (watching what they enjoy), not just how often autoplay fired."
+      },
+      {
+        "id": "q4",
+        "lo": "LO2",
+        "concept": "denominator",
+        "q": "You want the adoption rate of a new Round-Up savings feature. What belongs in the denominator?",
+        "options": [
+          "All app users",
+          "Customers who were offered Round-Up",
+          "Customers who used Round-Up at least once"
+        ],
+        "answer": 1,
+        "why": "Only customers who were offered the feature could have adopted it."
+      },
+      {
+        "id": "q5",
+        "lo": "LO2",
+        "concept": "window",
+        "q": "A feature launched two weeks ago. A leader asks for its 30-day retention rate. What is the best answer?",
+        "options": [
+          "Report the retention so far as the 30-day rate",
+          "It can't be measured yet: no one has been using it for 30 days",
+          "Use the 7-day rate instead and call it 30-day"
+        ],
+        "answer": 1,
+        "why": "The time window has to have fully passed for the people you count."
+      },
+      {
+        "id": "q6",
+        "lo": "LO3",
+        "concept": "base_changed",
+        "q": "A sign-up rate fell from 8% to 5% in the same week marketing doubled the traffic sent to the page. What is the most likely explanation?",
+        "options": [
+          "The sign-up page broke",
+          "A larger, less interested group joined the base",
+          "It's a normal seasonal dip"
+        ],
+        "answer": 1,
+        "why": "When the bottom of the fraction changes, the rate can fall even if nobody's behavior changed."
+      },
+      {
+        "id": "q7",
+        "lo": "LO3",
+        "concept": "segment_reversal",
+        "q": "A course's overall completion rate rose this month, but it fell for both new and returning students. How is that possible?",
+        "options": [
+          "It isn't; the data must be wrong",
+          "The mix shifted toward returning students, who always complete more",
+          "New students started completing more"
+        ],
+        "answer": 1,
+        "why": "Simpson's paradox: a total can move opposite to every group when the mix changes."
+      },
+      {
+        "id": "q8",
+        "lo": "LO3",
+        "concept": "novelty",
+        "q": "Use of a new feature spiked in launch week, fell by half, then stayed flat for six weeks. What is the fairest judgment?",
+        "options": [
+          "The feature is failing",
+          "Judge it on the flat weeks; the spike was curiosity",
+          "Usage will keep falling"
+        ],
+        "answer": 1,
+        "why": "Launch-week curiosity fades. The settled level is the real baseline."
+      },
+      {
+        "id": "q9",
+        "lo": "LO3",
+        "concept": "threshold",
+        "q": "A store offers free shipping on orders of $35 or more. Orders pile up between $35 and $40. What does that show?",
+        "options": [
+          "Customers prefer items around $35",
+          "Customers are changing their orders to clear the cutoff",
+          "Nothing; it's random"
+        ],
+        "answer": 1,
+        "why": "Rules create bunching at their cutoffs."
+      },
+      {
+        "id": "q10",
+        "lo": "LO3",
+        "concept": "lagging",
+        "q": "A new credit line is six weeks old with zero write-offs. What is the best reading?",
+        "options": [
+          "It's safe to expand",
+          "It's too early for write-offs; watch early missed payments",
+          "Write-offs will stay at zero"
+        ],
+        "answer": 1,
+        "why": "Write-offs lag by months. An early signal tells you where they are heading."
+      },
+      {
+        "id": "q11",
+        "lo": "LO3",
+        "concept": "cannibalization",
+        "q": "A bank's new savings account gained $10M in deposits while its older savings account lost $9M. About how much new money came in?",
+        "options": [
+          "$10M",
+          "About $1M",
+          "$19M"
+        ],
+        "answer": 1,
+        "why": "Most of the new balances moved from an existing product."
+      },
+      {
+        "id": "q12",
+        "lo": "LO4",
+        "concept": "decision",
+        "q": "A feature's adoption grew after it was opened to a new customer group. That group's complaints doubled; the original group is unchanged. What do you recommend?",
+        "options": [
+          "Ship: adoption is up",
+          "Iterate: keep it, but change how it reaches the new group, and watch complaints",
+          "Roll back: complaints rose"
+        ],
+        "answer": 1,
+        "why": "The feature works for its original audience; the problem is specific and fixable, so iterate and monitor."
+      }
+    ],
+    "post": [
+      {
+        "id": "q1",
+        "lo": "LO1",
+        "concept": "vanity",
+        "q": "A bank adds an in-app chat for support questions. Which number is a vanity metric for it?",
+        "options": [
+          "How many times the chat widget was displayed",
+          "The share of chats that resolved the question",
+          "Complaints filed after a chat"
+        ],
+        "answer": 0,
+        "why": "Displays grow whenever the widget is shown more, whether or not it helps anyone."
+      },
+      {
+        "id": "q2",
+        "lo": "LO1",
+        "concept": "guardrail",
+        "q": "A bank launches instant card locking in its app. Which metric is the best guardrail?",
+        "options": [
+          "Locks per active user",
+          "Calls to customer service about cards that won't work",
+          "Daily app sessions"
+        ],
+        "answer": 1,
+        "why": "Locking should not create confused customers whose cards fail; that must not get worse."
+      },
+      {
+        "id": "q3",
+        "lo": "LO1",
+        "concept": "success",
+        "q": "A grocery app suggests substitutes so fewer orders arrive incomplete. Which is the best success metric?",
+        "options": [
+          "Suggestions shown",
+          "The share of orders delivered complete",
+          "Daily active users"
+        ],
+        "answer": 1,
+        "why": "It measures the goal itself, not activity around it."
+      },
+      {
+        "id": "q4",
+        "lo": "LO2",
+        "concept": "denominator",
+        "q": "You want the click-through rate of a new loan-offer banner. What belongs in the denominator?",
+        "options": [
+          "All customers",
+          "Customers who saw the banner",
+          "Customers who clicked"
+        ],
+        "answer": 1,
+        "why": "Only people who saw the banner could have clicked it."
+      },
+      {
+        "id": "q5",
+        "lo": "LO2",
+        "concept": "window",
+        "q": "An annual subscription plan launched one month ago. Someone reports its renewal rate as 100%. What is wrong?",
+        "options": [
+          "Nothing; renewals are perfect",
+          "No one has reached a renewal date yet, so the rate can't be measured",
+          "Renewal rates are always 100% at first, so it's fine"
+        ],
+        "answer": 1,
+        "why": "The time window has to have fully passed before the rate means anything."
+      },
+      {
+        "id": "q6",
+        "lo": "LO3",
+        "concept": "base_changed",
+        "q": "A satisfaction score fell the week the survey started going to all customers instead of only recent chat users. What is the most likely explanation?",
+        "options": [
+          "Service got worse that week",
+          "The group being surveyed changed",
+          "Survey fatigue"
+        ],
+        "answer": 1,
+        "why": "Who is in the denominator changed, so the rate moved for a reason unrelated to service."
+      },
+      {
+        "id": "q7",
+        "lo": "LO3",
+        "concept": "segment_reversal",
+        "q": "A delivery app's overall on-time rate rose, but it fell in every city. How is that possible?",
+        "options": [
+          "It isn't; the data must be wrong",
+          "More orders now come from cities that are always more on time",
+          "Drivers got faster"
+        ],
+        "answer": 1,
+        "why": "Simpson's paradox: the mix of cities shifted."
+      },
+      {
+        "id": "q8",
+        "lo": "LO3",
+        "concept": "novelty",
+        "q": "New emoji reactions were used heavily in week one, then dropped by 60% and held steady. What is the fairest judgment?",
+        "options": [
+          "Reactions are failing",
+          "Judge them on the steady weeks; week one was curiosity",
+          "Remove them before usage falls further"
+        ],
+        "answer": 1,
+        "why": "The settled level, not the launch spike, is the baseline."
+      },
+      {
+        "id": "q9",
+        "lo": "LO3",
+        "concept": "threshold",
+        "q": "A card offers 2% cash back on purchases of $100 or more. Purchases of $100 to $110 are four times as common as $90 to $99. What does that show?",
+        "options": [
+          "Customers prefer round numbers",
+          "Customers are adjusting purchases to clear the cutoff",
+          "Nothing; it's random"
+        ],
+        "answer": 1,
+        "why": "A cliff at a rule boundary means the rule is shaping behavior."
+      },
+      {
+        "id": "q10",
+        "lo": "LO3",
+        "concept": "lagging",
+        "q": "A new small-business loan is eight weeks old, and no loans have been charged off. What is the best reading?",
+        "options": [
+          "Credit quality is excellent",
+          "Charge-offs come months later; check early late payments now",
+          "Charge-offs will stay at zero"
+        ],
+        "answer": 1,
+        "why": "The final outcome lags; the early signal is what you can act on."
+      },
+      {
+        "id": "q11",
+        "lo": "LO3",
+        "concept": "cannibalization",
+        "q": "A new premium tier signed up 5,000 customers, and 4,500 of them were already paying for the basic tier. What is the clearest summary?",
+        "options": [
+          "5,000 new customers",
+          "Mostly upgrades: about 500 are new to the product",
+          "9,500 customers gained"
+        ],
+        "answer": 1,
+        "why": "Most of the growth moved from an existing product."
+      },
+      {
+        "id": "q12",
+        "lo": "LO4",
+        "concept": "decision",
+        "q": "A savings feature's sign-ups rose after it was offered to younger customers, whose overdraft rate then doubled. Older customers are unchanged. What do you recommend?",
+        "options": [
+          "Ship: sign-ups are up",
+          "Iterate: keep it, but change it for younger customers, and watch overdrafts",
+          "Roll back: overdrafts rose"
+        ],
+        "answer": 1,
+        "why": "The harm is specific to one group and fixable; iterate and monitor the guardrail."
+      }
+    ]
+  },
+  "transfer": {
+    "title": "Apply it: Instant Credit Line Increase",
+    "memo": "JT Morgan is launching Instant Credit Line Increase (CLI): eligible credit card customers can raise their limit in the app in one tap. Before launch, the product director wants your measurement plan. After eight weeks, she also wants your read of the first results.",
+    "plan_intro": "Part A. Build the measurement plan. Choose the best option for each part.",
+    "plan": [
+      {
+        "id": "success",
+        "lo": "LO2",
+        "label": "Success metric (adoption)",
+        "options": [
+          "Taps on the \"Increase my limit\" button",
+          "Share of offered customers who accept an increase",
+          "Total credit limit added across all customers"
+        ],
+        "answer": 1,
+        "why": "A rate with the right denominator: customers who were offered it."
+      },
+      {
+        "id": "engagement",
+        "lo": "LO2",
+        "label": "Engagement or value metric",
+        "options": [
+          "Spending on the card in the 90 days after an increase, compared with similar customers who weren't offered one",
+          "App logins after the increase",
+          "Number of increases granted"
+        ],
+        "answer": 0,
+        "why": "It measures added value against a comparison group, not activity."
+      },
+      {
+        "id": "guardrail",
+        "lo": "LO2",
+        "label": "Credit-risk guardrail",
+        "options": [
+          "Average credit limit",
+          "Share of customers with an increase who miss a payment within 60 days",
+          "Charge-offs in the first eight weeks"
+        ],
+        "answer": 1,
+        "why": "An early, leading risk signal. Charge-offs lag by months, so they can't warn you in time."
+      },
+      {
+        "id": "window",
+        "lo": "LO2",
+        "label": "Time window for the risk guardrail",
+        "options": [
+          "Weekly, starting at launch",
+          "By the month the increase was granted, read once 60 days have passed",
+          "Only at the end of the year"
+        ],
+        "answer": 1,
+        "why": "Group customers by when they got the increase, and only read the rate once the window has passed."
+      }
+    ],
+    "review_intro": "Part B. Eight weeks after launch. In week 5, the offer was opened to customers with shorter credit histories. Choose the pattern that best explains each chart.",
+    "charts": [
+      {
+        "id": "accept",
+        "title": "Acceptance rate (accepted ÷ customers offered)",
+        "kind": "line",
+        "yfmt": ".0f",
+        "y_title": "Acceptance (%)",
+        "x_labels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "series": [
+          {
+            "label": "All offered customers",
+            "values": [
+              22,
+              23,
+              22,
+              23,
+              15,
+              14,
+              15,
+              14
+            ]
+          }
+        ],
+        "answer": "base_changed",
+        "why": "The offer reached a new, less interested group in week 5. The rate fell because the base changed."
+      },
+      {
+        "id": "late",
+        "title": "Missed a payment within 60 days (% of customers with an increase)",
+        "kind": "line",
+        "yfmt": ".1f",
+        "y_title": "Missed a payment (%)",
+        "x_labels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "series": [
+          {
+            "label": "Original group",
+            "values": [
+              1.1,
+              1.2,
+              1.1,
+              1.2,
+              1.2,
+              1.1,
+              1.2,
+              1.2
+            ]
+          },
+          {
+            "label": "Shorter credit history (from week 5)",
+            "values": [
+              null,
+              null,
+              null,
+              null,
+              2.9,
+              3.4,
+              3.8,
+              4.3
+            ]
+          }
+        ],
+        "answer": "guardrail",
+        "why": "The credit-risk guardrail is worsening, but only in the new group."
+      },
+      {
+        "id": "spend",
+        "title": "Card spending per customer with an increase ($ per week)",
+        "kind": "line",
+        "yfmt": "$,.0f",
+        "y_title": "Spending per customer",
+        "x_labels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "series": [
+          {
+            "label": "Spending per customer",
+            "values": [
+              412,
+              405,
+              418,
+              409,
+              414,
+              407,
+              416,
+              411
+            ]
+          }
+        ],
+        "answer": "none",
+        "why": "Steady. Nothing misleading here."
+      }
+    ],
+    "decision_q": "What do you recommend for Instant CLI?",
+    "decision_answer": "iterate",
+    "decision_why": "The feature works for the original group. Rising missed payments in the new group call for tighter eligibility there, with the guardrail watched monthly.",
+    "rationale_prompt": "In two or three sentences, explain your recommendation and what you would watch next. This part is scored by a reviewer with the same rubric as the scenarios."
+  },
+  "reflect": [
+    {
+      "id": "misconception",
+      "type": "choice",
+      "q": "Which idea had you most wrong (or most unsure) before you started?",
+      "options": [
+        "What makes a metric a success, guardrail, or vanity metric",
+        "Rates moving because the group being counted changed",
+        "Totals disagreeing with every group (Simpson's paradox)",
+        "Launch spikes that fade",
+        "Behavior bunching at a cutoff",
+        "Risk that only shows up later",
+        "Growth that's really business moving from another product",
+        "None of these"
+      ]
+    },
+    {
+      "id": "habit",
+      "type": "text",
+      "q": "What is the first check you'll run the next time someone shows you a dashboard?"
+    },
+    {
+      "id": "ease",
+      "type": "scale",
+      "q": "The experience was easy to follow.",
+      "low": "Strongly disagree",
+      "high": "Strongly agree"
+    },
+    {
+      "id": "useful",
+      "type": "scale",
+      "q": "I would use what I practiced here in my work.",
+      "low": "Strongly disagree",
+      "high": "Strongly agree"
+    },
+    {
+      "id": "difficulty",
+      "type": "choice",
+      "q": "Overall, the difficulty was:",
+      "options": [
+        "Too easy",
+        "About right",
+        "Too hard"
+      ]
+    }
+  ],
+  "consent": "Taking part is voluntary, and you can stop at any time. Metric Lab collects no names, emails, or employer information. It keeps an anonymous log of your answers and the time you spend, which stays in your browser until you choose to download it on the My results page. If you are part of the study, you'll be asked to send that file; it is used only to evaluate this course. Nothing here assesses your job performance."
+}
