@@ -174,6 +174,17 @@ Found while building:
 | The generated guide's default-rate chart drew nine overlapping lines (three segments by three products) | Charts with several products show one segment: the one the explanation refers to |
 | The evidence map first cited event names the app does not log | Corrected to the logged names (`sort_checked`, `definition_checked`, `hint_used`) |
 
+## Assessment validity pass after peer review (Dec 8)
+
+Reviewing a classmate's proposal (ChartCheck, on misleading chart encodings) surfaced two weaknesses in my own assessment design.
+
+| Finding | Change | Principle |
+|---|---|---|
+| The after-check showed item-by-item explanations *before* the transfer task, and they explain the same ideas the transfer task scores, so they could inflate transfer scores in both arms. | Explanations stay hidden until the transfer task is submitted; the after-check shows scores and a note, and *My results* links back to the explanations afterward. | Assessment validity: feedback from one measure must not cue the next. |
+| Form A was always the before-check and Form B always the after-check, so any difference in form difficulty would look like learning. | Form order is counterbalanced: each session is randomly assigned AB or BA (fixable with `?order=AB` or `?order=BA`), and the order and form version are logged. | Counterbalancing in within-subject designs. |
+
+Also added to the evaluation plan: false alarms (sound charts marked as misleading in the transfer task) as a secondary measure, since practice could raise detection simply by making learners suspicious of every chart, and a check for form-order effects. Two tests cover the new behavior (75 in total).
+
 ## Known limitations (candidates for future work)
 
 * **Flags are chart-level, not line-level.** On multi-line charts (default rate by product), a flag cannot specify which

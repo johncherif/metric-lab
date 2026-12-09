@@ -173,8 +173,12 @@ def assessments() -> str:
             "in a different context. Every item adds \"I'm not sure\" as the last option (scored as incorrect) to "
             "reduce guessing noise. Options appear in a fixed order in which the correct answer's position is "
             "balanced across items. Each form ends with one calibration question: \"How many of these 12 do you "
-            "think you got right?\"", "",
-            "| # | Outcome | Concept | Before (form A) | After (form B) |", "|---|---|---|---|---|"]
+            "think you got right?\" The order of the forms is counterbalanced: each session is randomly assigned "
+            "Form A before and Form B after, or the reverse (a study link can fix the order with `?order=AB` or "
+            "`?order=BA`), and the order is logged. No answers are shown after the before-check, and the "
+            "after-check's item-by-item explanations stay hidden until the transfer task is submitted, because "
+            "they cover the ideas it scores.", "",
+            "| # | Outcome | Concept | Form A | Form B |", "|--|----|--------|----------------|----------------|"]
     for a, b in zip(course["forms"]["pre"], course["forms"]["post"]):
         out.append(f"| {a['id'][1:]} | {a['lo']} | {a['concept']} | {raw(a['q'])} **Key:** "
                    f"{raw(a['options'][a['answer']])} | {raw(b['q'])} **Key:** {raw(b['options'][b['answer']])} |")

@@ -133,6 +133,7 @@ def glossary_expander(where=st) -> None:
 def sidebar() -> str:
     st.sidebar.markdown("## Metric Lab")
     st.sidebar.caption("Launch review simulator. JT Morgan, JT FlexBuy, and all data are fictional.")
+    form_order()                                       # assign and log the quick-check order at session start
     middle = [GUIDE_PAGE] if arm() == "guide" else [PRIMER_PAGE] + [s["title"] for s in C.scenarios()]
     pages = ["Start here", PRE_PAGE] + middle + [POST_PAGE, TRANSFER_PAGE, REFLECT_PAGE, "My results"]
     page = st.sidebar.radio("Go to", pages, key="page")
@@ -974,13 +975,31 @@ def assess() -> dict:
     return st.session_state.setdefault("assess", {})
 
 
+def form_order() -> str:
+    """Counterbalancing for the quick checks: "AB" gives Form A before and Form B after; "BA" the reverse.
+    Assigned at random once per session (a study link can fix it with ?order=AB or ?order=BA) and logged,
+    so a difficulty difference between the forms cannot pass for learning."""
+    if "form_order" not in st.session_state:
+        q = st.query_params.get("order", "")
+        st.session_state["form_order"] = q if q in ("AB", "BA") else random.choice(["AB", "BA"])
+        log("course", "start", "form_order_assigned", order=st.session_state["form_order"])
+    return st.session_state["form_order"]
+
+
+def form_for(slot: str) -> str:
+    """Content form shown in a check slot ("pre" = before, "post" = after). In course.json, forms["pre"] is
+    Form A and forms["post"] is Form B."""
+    first = form_order() == "AB"
+    return "pre" if (slot == "pre") == first else "post"
+
+
 def _go(page: str):
     return lambda: st.session_state.update(page=page)
 
 
 def check_page(form: str) -> None:
     """Pre- and post-check: parallel forms (same outcome and concept per item, new contexts)."""
-    items, a = COURSE["forms"][form], assess()
+    items, a = COURSE["forms"][form_for(form)], assess()
     pre = form == "pre"
     st.title(PRE_PAGE if pre else POST_PAGE)
     st.write(COURSE["check_intro_pre"] if pre else COURSE["check_intro_post"])
@@ -1000,7 +1019,7 @@ def check_page(form: str) -> None:
             # Options in a fixed, balanced order per item ("not sure" stays last), so the answer's position
             # carries no cue; values are the original indices, so scoring is unchanged.
             k = int(it["id"].lstrip("q")) - 1
-            order_idx = balanced_order(len(it["options"]), it["answer"], k + (5 if form == "post" else 0)) \
+            order_idx = balanced_order(len(it["options"]), it["answer"], k + (5 if form_for(form) == "post" else 0)) \
                 + [len(it["options"])]
             st.radio(f"**{n}.** {it['q']}", order_idx, index=None, key=f"{form}_{it['id']}",
                      format_func=lambda k, o=opts: o[k])
@@ -1019,14 +1038,15 @@ def check_page(form: str) -> None:
         res["n_not_sure"] = sum(r["not_sure"] for r in res["results"])
         res["estimate"] = st.session_state.get(f"{form}_estimate")
         a[form] = res
-        log("course", form, "check_submitted", n_correct=res["n_correct"], n_total=res["n_total"],
+        log("course", form, "check_submitted", form_version="A" if form_for(form) == "pre" else "B",
+            n_correct=res["n_correct"], n_total=res["n_total"],
             estimate=res["estimate"], not_sure=res["n_not_sure"],
             answers={r["id"]: r["chosen"] for r in res["results"]}, by_lo=res["by_lo"])
         st.rerun()
 
 
 def _check_result(form: str) -> None:
-    a, items = assess(), COURSE["forms"][form]
+    a, items = assess(), COURSE["forms"][form_for(form)]
     res = a[form]
     if form == "pre":
         st.success(f"Saved. You'll see your results at the end, next to your after-check. "
@@ -1045,6 +1065,12 @@ def _check_result(form: str) -> None:
     if msg := S.estimate_message(res.get("estimate"), res["n_correct"], res["n_total"]):
         st.write(msg)
     st.subheader("Question by question")
+    if "transfer" not in a:
+        # Answer explanations cover the ideas the transfer task scores, so they stay hidden until it is done.
+        st.info("Explanations for each question unlock after you finish **Apply it: a new feature**, so they "
+                "don't give away the next task. Come back here, or see them from **My results**.")
+        st.button(f"Next: {TRANSFER_PAGE}", type="primary", key="post_next", on_click=_go(TRANSFER_PAGE))
+        return
     by_id = {it["id"]: it for it in items}
     for r in res["results"]:
         it = by_id[r["id"]]
@@ -1170,6 +1196,8 @@ def _course_results() -> None:
     if t := a.get("transfer"):
         st.write(f"Apply it: **{t['n_correct']} of {t['n_total']}** auto-scored parts; your rationale awaits a "
                  "reviewer's rating.")
+    if post and a.get("transfer"):
+        st.button("See explanations for every after-check question", key="res_post_expl", on_click=_go(POST_PAGE))
 
 
 def main() -> None:

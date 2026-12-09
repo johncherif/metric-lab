@@ -319,7 +319,9 @@ def _answer_check(at, form, right=True):
 
 
 def test_full_course_path_pre_post_transfer_reflect():
-    at = AppTest.from_file(APP, default_timeout=30).run()
+    at = AppTest.from_file(APP, default_timeout=30)
+    at.query_params["order"] = "AB"                     # Form A before, Form B after
+    at.run()
     pages = at.sidebar.radio(key="page").options
     assert pages[:3] == ["Start here", "Quick check (before)", "Learn the basics"]
     assert pages[-4:] == ["Quick check (after)", "Apply it: a new feature", "Reflect", "My results"]
@@ -342,6 +344,9 @@ def test_full_course_path_pre_post_transfer_reflect():
     m = {x.label: x.value for x in at.metric}
     assert m["After"] == "12 of 12" and m["Before"] == "0 of 12" and m["Change"] == "+12"
     assert any("Confidence" in md.value or "more than you gave" in md.value for md in at.markdown)
+    # explanations stay hidden until the transfer task is done (they would cue it)
+    assert any("unlock after you finish" in i.value for i in at.info)
+    assert not any(s.value.startswith("Right. ") for s in at.success)
 
     # transfer task
     _goto(at, "Apply it: a new feature")
@@ -359,6 +364,10 @@ def test_full_course_path_pre_post_transfer_reflect():
     _btn(at, "tr_submit").click().run()
     assert not at.exception
     assert {x.label: x.value for x in at.metric}["Auto-scored parts"] == "8 of 8"
+
+    # explanations now available
+    _goto(at, "Quick check (after)")
+    assert sum(s.value.startswith("Right. ") for s in at.success) == 12
 
     # reflection
     _goto(at, "Reflect")
@@ -440,3 +449,26 @@ def test_no_stray_none_on_start_pages():
             at.query_params["arm"] = arm_value
         at.run()
         assert not any(m.value.strip("` \n") == "None" for m in at.markdown)   # magic renders `None`
+
+
+def test_quick_check_forms_are_counterbalanced_and_logged():
+    at = AppTest.from_file(APP, default_timeout=30)
+    at.query_params["order"] = "BA"
+    at.run()
+    _goto(at, "Quick check (before)")
+    first_b = COURSE["forms"]["post"][0]
+    assert any(r.key == f"pre_{first_b['id']}" and first_b["q"][:30] in r.label.replace("\\$", "$")
+               for r in at.radio)                     # the before slot shows Form B
+    for it in COURSE["forms"]["post"]:
+        at.radio(key=f"pre_{it['id']}").set_value(it["answer"])
+    at.radio(key="pre_estimate").set_value(12)
+    at.button[0].click().run()
+    assert at.session_state["assess"]["pre"]["n_correct"] == 12   # scored against Form B's key
+    events = [(e["event"], e["detail"]) for e in at.session_state["events"]]
+    assert ("form_order_assigned", '{"order": "BA"}') in events
+    assert any(e == "check_submitted" and '"form_version": "B"' in d for e, d in events)
+
+
+def test_form_order_is_random_without_a_link_parameter():
+    seen = {AppTest.from_file(APP, default_timeout=30).run().session_state["form_order"] for _ in range(12)}
+    assert seen == {"AB", "BA"}

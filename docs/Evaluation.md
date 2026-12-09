@@ -18,6 +18,7 @@ A two-arm randomized comparison, run entirely online and asynchronously.
 
 1. **Consent.** A consent page explains the purpose, the time (about 70 to 80 minutes, in sessions of the participant's choosing), voluntary participation and the right to stop at any point, and that only an anonymous activity log is collected (no names, emails, or employer data). Participants are told they will be compared on learning, not judged on their job skills.
 2. **Assignment.** Participants are randomized by a coin-flip spreadsheet, stratified by self-reported role (analyst vs. product or business), and each receives one link:
+   - **Quick-check order:** within each arm, the app randomly assigns each session Form A before and Form B after, or the reverse, and logs the order (a study link can fix it with `?order=AB` or `?order=BA` to keep the arms balanced). Counterbalancing spreads any difference in form difficulty evenly across arms and keeps it from passing for learning.
    - **Metric Lab arm:** the standard link. The path is: quick check (before), Learn the basics, Scenarios 1 to 3, quick check (after), Apply it, Reflect.
    - **Written guide arm:** the same link with `?arm=guide`. Learn the basics and the three scenarios are replaced by one page, *Read the guide*, which covers the same framework, products, seven patterns, scenario memos, charts, and expert reasoning as static text and charts. It is generated from the app's own content files, so the two arms cannot drift apart. Everything else is identical.
 3. **Session.** Participants complete the path, then download and send their activity log file (one click on *My results*).
@@ -29,10 +30,11 @@ All measures are collected in the app's activity log. The evidence-centered desi
 
 | Measure | Instrument | Outcomes | Both arms? |
 |---|---|---|---|
-| **Primary: learning gain** | 12-item quick check, parallel forms before (A) and after (B) | LO1 to LO4 (mostly LO1, LO3) | Yes |
+| **Primary: learning gain** | 12-item quick check, parallel Forms A and B, order counterbalanced | LO1 to LO4 (mostly LO1, LO3) | Yes |
 | **Transfer** | Instant Credit Line Increase task: 8 auto-scored parts (plan, chart reading, decision) plus a written rationale | LO2, LO3, LO4 | Yes |
 | **Rationale quality** | Analytic rubric (4 criteria, 4 levels), rated by two raters blind to arm | LO4 | Yes |
 | **Calibration** | "How many of these 12 did you get right?" after each check, compared with the actual score | Metacognition | Yes |
+| **False alarms** | Observations on charts with nothing wrong (scenarios), and charts marked as misleading when sound (transfer task) | LO3 (discrimination) | Transfer: yes; scenarios: Metric Lab arm only |
 | **Time on task** | Logged per stage and for the guide (opened to finished) | Control variable | Yes |
 | **Experience** | Reflection: ease (1 to 5), usefulness (1 to 5), difficulty (too easy, about right, too hard), misconception held, first habit | Experience | Yes |
 | **Process data** | Observations, patterns chosen, spotted vs. named precisely, hints and timing, coverage confidence | Formative, redesign | Metric Lab arm only |
@@ -42,6 +44,8 @@ All measures are collected in the app's activity log. The evidence-centered desi
 - **Primary:** ANCOVA on the after-check score with the before-check score as covariate and arm as the factor. Report the adjusted mean difference with a 95% confidence interval and Hedges' *g*. Interpret effect sizes against education-intervention benchmarks (Kraft, 2020), not generic small/medium/large cutoffs.
 - **Transfer:** Welch's *t*-test on the auto-scored transfer parts and on the mean rubric score, each with Hedges' *g* and a 95% CI. Inter-rater agreement on the rubric as Cohen's weighted kappa; disagreements of more than one level are resolved by discussion.
 - **Time on task:** compare between arms. If the arms differ substantially, add time as a covariate, as a sensitivity analysis rather than the primary result. This answers Yanze's Milestone 1 peer-review point that a difference could simply reflect more time spent.
+- **False alarms:** the rate at which sound charts in the transfer task are marked as misleading, compared between arms. A practice-based arm could raise detection simply by making learners suspicious of every chart; a higher false-alarm rate alongside a higher hit rate would show that, not better judgment. Within the Metric Lab arm, observations on sound scenario charts are reported descriptively.
+- **Form order:** a check that the after-check score does not depend on which form came first; if it does, form order is added as a covariate.
 - **Calibration:** absolute difference between estimated and actual after-check score, compared between arms.
 - **Outcome-level view:** gains for each learning outcome, descriptively, to see where each arm helps.
 - **Qualitative:** reflection answers coded thematically (for example, which misconception participants held, and which check they plan to run first), then read alongside the quantitative results.
@@ -69,7 +73,8 @@ Detecting a medium effect (d = 0.5) would take about 41 participants per arm eve
 
 - A small, self-selected sample from one person's network, likely more motivated than typical learners.
 - Novelty may inflate engagement with the simulation; the delayed check partly addresses this.
-- The checks were written by the designer. Item difficulty has not yet been piloted, and the two forms may not be exactly equal in difficulty. Mitigation: pilot both forms with 3 to 5 people and swap items that differ.
+- The checks were written by the designer. Item difficulty has not yet been piloted, and the two forms may not be exactly equal in difficulty. Counterbalancing their order keeps a difference from biasing the comparison between arms, but it still adds noise; piloting both forms with 3 to 5 people and swapping items that differ reduces it.
+- Answer explanations for the after-check appear only after the transfer task, so they cannot cue it; but the scenarios (or the guide) necessarily teach the same ideas the transfer task applies. Transfer therefore means applying them to an unfamiliar feature, not discovering them unaided.
 - Outcomes are measured on fictional scenarios, not on changes in real launch reviews, which would need a longitudinal field study.
 - Participants cannot be blinded to their arm. Raters can, and are.
 

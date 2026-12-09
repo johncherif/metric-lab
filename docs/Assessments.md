@@ -11,10 +11,10 @@ All assessments live inside the app (sidebar steps 1, 4, 5, and 6, and in every 
 
 ## Quick checks (pre and post, parallel forms)
 
-Twelve selected-response items each. Item *n* of the two forms targets the same outcome and concept in a different context. Every item adds "I'm not sure" as the last option (scored as incorrect) to reduce guessing noise. Options appear in a fixed order in which the correct answer's position is balanced across items. Each form ends with one calibration question: "How many of these 12 do you think you got right?"
+Twelve selected-response items each. Item *n* of the two forms targets the same outcome and concept in a different context. Every item adds "I'm not sure" as the last option (scored as incorrect) to reduce guessing noise. Options appear in a fixed order in which the correct answer's position is balanced across items. Each form ends with one calibration question: "How many of these 12 do you think you got right?" The order of the forms is counterbalanced: each session is randomly assigned Form A before and Form B after, or the reverse (a study link can fix the order with `?order=AB` or `?order=BA`), and the order is logged. No answers are shown after the before-check, and the after-check's item-by-item explanations stay hidden until the transfer task is submitted, because they cover the ideas it scores.
 
-| # | Outcome | Concept | Before (form A) | After (form B) |
-|---|---|---|---|---|
+| # | Outcome | Concept | Form A | Form B |
+|--|----|--------|----------------|----------------|
 | 1 | LO1 | vanity | A shopping app adds a "Share to social" button. Which number is a vanity metric for it? **Key:** How many times the button was shown | A bank adds an in-app chat for support questions. Which number is a vanity metric for it? **Key:** How many times the chat widget was displayed |
 | 2 | LO1 | guardrail | A meal-kit app launches one-click reordering. Which metric is the best guardrail? **Key:** The rate of cancelled or refunded orders | A bank launches instant card locking in its app. Which metric is the best guardrail? **Key:** Calls to customer service about cards that won't work |
 | 3 | LO1 | success | A streaming service turns on autoplay to help people watch more of what they enjoy. Which is the best success metric? **Key:** The share of autoplayed episodes watched past halfway | A grocery app suggests substitutes so fewer orders arrive incomplete. Which is the best success metric? **Key:** The share of orders delivered complete |
