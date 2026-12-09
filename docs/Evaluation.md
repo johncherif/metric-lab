@@ -6,6 +6,17 @@ Does practicing in Metric Lab improve working professionals' ability to measure 
 
 The comparison isolates the contribution of the simulation itself: interactive practice, feedback, and fading support. Content, examples, and time are held as close to equal as possible across the two arms.
 
+**Hypotheses** (stated before any data are collected, each with the conclusion it would license):
+
+| | Hypothesis | Test | If supported | If not supported |
+|---|---|---|---|---|
+| **H1** (primary) | After adjusting for the before-check, the Metric Lab arm scores higher on the after-check than the guide arm. | ANCOVA | Practice with feedback adds learning beyond the same content in written form, for this audience. | The content, not the format, may carry the learning; the cheaper guide may serve. |
+| **H2** | The Metric Lab arm scores higher on the transfer task (auto-scored parts and rated rationale). | Welch's *t*, rubric scores | The gain carries to an unfamiliar feature. | Gains may be tied to the practiced scenarios. |
+| **H3** | The Metric Lab arm does *not* raise false alarms on the sound transfer chart. | Proportion comparison | Higher detection reflects judgment, not blanket suspicion. | Practice made learners over-suspicious; redesign the sound charts and feedback. |
+| **H4** | The Metric Lab arm is better calibrated after the course (estimate closer to actual score). | Welch's *t* on calibration error | Feedback improved self-monitoring. | Feedback improved scores but not awareness of them. |
+
+Secondary analyses (misconceptions, usability, motivation, outcome-level gains) are descriptive and labeled exploratory.
+
 ## 2. Participants
 
 - **Who:** 20 to 30 volunteers from my professional network, recruited personally and not through any employer channel. They work with dashboards in analytics, product, or business roles, ideally in financial services or fintech. Coworkers and friends who tested earlier versions are excluded, since they have already seen the content.
@@ -53,7 +64,9 @@ All measures are collected in the app's activity log. The evidence-centered desi
 - **Usability and motivation:** SUS scores are compared between arms and against the published average of about 68; IMI subscale means are compared between arms. Both instruments are used instead of homemade items because their reliability has been established, and SUS gives a benchmark. They take about four minutes, so they are given in the study's exit survey rather than added to the app's short reflection.
 - **Calibration:** absolute difference between estimated and actual after-check score, compared between arms.
 - **Outcome-level view:** gains for each learning outcome, descriptively, to see where each arm helps.
-- **Qualitative:** reflection answers coded thematically (for example, which misconception participants held, and which check they plan to run first), then read alongside the quantitative results.
+- **Qualitative:** reflection answers coded thematically (for example, which misconception participants held, and which check they plan to run first). In addition, 4 to 6 participants (balanced by arm and role, chosen purposefully) take part in a 15-minute interview after the course, and 2 or 3 of them think aloud during Scenario 1 in the pilot. Interviews ask where they got stuck, what changed their mind, and whether they would use the checklist at work. Transcripts are coded with a short codebook drawn from the outcomes and misconceptions, plus open codes for anything unexpected.
+- **Mixed-methods integration:** quantitative results say *whether* the arms differ; interviews and think-alouds explain *why* and *for whom*. Each quantitative finding is checked against the qualitative data in a joint display (finding, supporting or contradicting quotes, interpretation).
+- **Fairness check:** scores, item difficulty and time are compared by role (analyst vs. product or business). Finance terms such as APR or charge-off could disadvantage non-analysts for reasons unrelated to the skills measured. An item that is much harder for one role at the same overall score is reviewed and reworded.
 - **Redesign signal (Metric Lab arm):** which patterns are missed most often, which are spotted but misnamed, and where hints are requested.
 
 ## 6. Power, stated honestly
@@ -82,6 +95,7 @@ Detecting a medium effect (d = 0.5) would take about 41 participants per arm eve
 - Answer explanations for the after-check appear only after the transfer task, so they cannot cue it; but the scenarios (or the guide) necessarily teach the same ideas the transfer task applies. Transfer therefore means applying them to an unfamiliar feature, not discovering them unaided.
 - Outcomes are measured on fictional scenarios, not on changes in real launch reviews, which would need a longitudinal field study.
 - Participants cannot be blinded to their arm. Raters can, and are.
+- **Threats to validity.** *Selection:* volunteers differ from typical learners (limits external validity). *Experimenter effects:* the designer recruits and runs the study; a peer runs sessions where possible, sessions follow a script, and raters are blind to arm. *Diffusion:* participants who know each other may share material; they are asked not to until the study ends. *Measurement:* designer-written items (see above). *Generalizability:* one domain (consumer lending) and one feature type; results would not automatically hold for other domains.
 
 ## 8. Ethics
 

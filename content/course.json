@@ -757,5 +757,26 @@
         ]
       }
     ]
+  },
+  "design_notes": {
+    "intro": "Design notes are on. Each note names the course principle behind the feature beside it. They are for reviewers; learners would normally leave them off.",
+    "start": "Advance organizer and visibility of system status: the whole path, its purpose and its time cost are shown up front, and the sidebar tracks progress (Gagné: inform learners of the objective; Nielsen).",
+    "check_pre": "Diagnostic pre-test. \"I'm not sure\" reduces guessing noise; nothing is revealed, so it does not teach the after-check; the estimate question measures calibration (Kruger & Dunning). Form order is counterbalanced and logged.",
+    "check_post": "Summative check on a parallel form: same outcome and concept per item, new context, so it measures recognition in a new situation, not memory of a question. Explanations unlock only after the transfer task so they cannot cue it. Every distractor is tagged with a misconception.",
+    "primer": "Pre-training (Mayer) for learners outside analytics, added after non-analyst testers found the scenarios hard. Optional, so experienced analysts can skip it (expertise reversal effect, Kalyuga).",
+    "brief": "Feed up (Hattie & Timperley) and expectancy-value: the memo states the decision required, why it matters and the objectives. The first impression is a committed prediction before analysis (productive failure, Kapur), contrasted with the expert view at the end.",
+    "recall": "Retrieval practice from earlier scenarios (testing effect, Roediger & Karpicke; Gagné: stimulate recall).",
+    "metrics": "Constructive alignment (Biggs): LO1 is practiced exactly as it is assessed. Only the first sorting attempt is scored, because feedback reveals the answers.",
+    "define": "Constructive rather than active engagement (ICAP, Chi & Wylie): learners build the metric from numerator, denominator and window instead of picking one, with feedback on each part (LO2).",
+    "dashboard_scenario1": "Worked example (Kalyuga; Kirschner, Sweller & Clark): a walkthrough models the first issue. Planted patterns make misconceptions visible so feedback can challenge them; one chart has nothing wrong, so discrimination is practiced. The panel stays beside the charts (spatial contiguity, Mayer).",
+    "dashboard_scenario2": "Fading (Wood, Bruner & Ross): no walkthrough; hints on request support help-seeking (Aleven et al.). Hint timing is logged.",
+    "dashboard_scenario3": "Support faded further: two counted hints, no walkthrough or highlights. The same planted patterns appear in a new product context (interleaving and transfer).",
+    "review": "Process-level feedback (Hattie & Timperley): spotting the right chart and weeks earns credit separately from naming the pattern precisely; defensible readings are accepted (construct validity). Misses are amber with a growth-mindset note (attribution theory).",
+    "decide": "LO4 and transparent criteria: learners rate their own rationale on the same rubric raters use, with an example at each level (Sadler), and see the expert reasoning. Self-ratings are compared with scored work (calibration).",
+    "summary": "Calibration of coverage: the \"did you spot everything?\" answer is compared with what was actually found.",
+    "transfer": "Far transfer to a new feature (instant credit line increase). One chart is sound, so false alarms are measured. The written rationale is scored by blind raters with the SOLO-based rubric (Biggs & Collis).",
+    "reflect": "Metacognitive reflection: learners name the misconception they held and the first check they will run at work (self-regulated learning).",
+    "results": "Criterion-referenced reporting by learning outcome, not against other learners. Misconceptions are named, not only scored (conceptual change, Posner et al.). The checklist is a job aid for transfer to real launch reviews.",
+    "guide": "Evaluation control arm: the same content generated from the same files, as static text. In SAMR terms this is the substitution version of the experience; the study tests whether Metric Lab's modification (practice with feedback on planted data) adds learning."
   }
 }

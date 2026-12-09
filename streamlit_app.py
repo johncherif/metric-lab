@@ -130,6 +130,18 @@ def glossary_expander(where=st) -> None:
 
 
 # ------------------------------------------------------------------ sidebar
+def notes_on() -> bool:
+    if "design_notes" not in st.session_state:
+        st.session_state["design_notes"] = st.query_params.get("notes", "") in ("1", "on", "true")
+    return st.session_state["design_notes"]
+
+
+def design_note(key: str) -> None:
+    """For reviewers: name the course principle behind the feature on screen (off by default)."""
+    if notes_on() and key in COURSE["design_notes"]:
+        st.info(f"**Design note.** {COURSE['design_notes'][key]}", icon=":material/school:")
+
+
 def sidebar() -> str:
     st.sidebar.markdown("## Metric Lab")
     st.sidebar.caption("Launch review simulator. JT Morgan, JT FlexBuy, and all data are fictional.")
@@ -154,6 +166,10 @@ def sidebar() -> str:
     st.sidebar.divider()
     glossary_expander(st.sidebar)
     products_expander(st.sidebar)
+    notes_on()
+    if st.sidebar.toggle("Show design notes (for reviewers)", key="design_notes",
+                         help="Adds a short note naming the course principle behind each feature."):
+        st.sidebar.caption(COURSE["design_notes"]["intro"])
     st.sidebar.caption("Progress is kept only while this browser tab is open. "
                        "Download your activity log before closing the tab.")
     st.sidebar.download_button("Download activity log (CSV)", to_csv(), "metric_lab_log.csv",
@@ -182,6 +198,7 @@ def guide_page() -> None:
     if "guide_t0" not in st.session_state:
         st.session_state["guide_t0"] = time.time()
         log("course", "guide", "guide_opened")
+    design_note("guide")
     text = GUIDE_FILE.read_text() if GUIDE_FILE.exists() else "The guide is missing."
     for block in re.split(r"(!\[[^\]]*\]\([^)]+\))", text):
         m = re.match(r"!\[([^\]]*)\]\(([^)]+)\)", block)
@@ -201,6 +218,7 @@ def _finish_guide() -> None:
 
 def start_page() -> None:
     st.title("Metric Lab: JT FlexBuy Launch Review")
+    design_note("start")
     st.write("You are an analyst at **JT Morgan**, a fictional bank that has launched **JT FlexBuy**, a buy now, "
              "pay later feature in its mobile app. Leadership wants to know whether the launch is working. In three "
              "short scenarios, you will choose and define the right metrics, read a dashboard of launch data, and "
@@ -255,6 +273,7 @@ def start_page() -> None:
 
 # ------------------------------------------------------------------ stage: brief
 def stage_brief(sc: dict) -> None:
+    design_note("brief")
     sid, stt = sc["id"], state(sc["id"])
     b = sc["briefing"]
     with st.container(border=True):
@@ -278,6 +297,7 @@ def stage_brief(sc: dict) -> None:
     ready_retrieval = True
     if sc.get("retrieval"):
         st.subheader("Quick recall check")
+        design_note("recall")
         st.caption("Two questions on what earlier scenarios covered. Recalling helps you remember.")
         answers = []
         for i, q in enumerate(sc["retrieval"]):
@@ -314,6 +334,7 @@ def stage_brief(sc: dict) -> None:
 
 # ------------------------------------------------------------------ stage: metrics (+ define it)
 def stage_metrics(sc: dict) -> None:
+    design_note("metrics")
     sid, stt = sc["id"], state(sc["id"])
     st.write(f"Leadership wants to know whether **{sc['layer'].lower()}** is on track. "
              "Sort each candidate metric into the role it should play in this launch review.")
@@ -355,6 +376,7 @@ def _define_it(sc: dict) -> None:
     sid, stt = sc["id"], state(sc["id"])
     d = sc["define_it"]
     st.subheader(f"Define it: {d['metric']}")
+    design_note("define")
     st.write(f"Build this metric yourself. It should answer: *{d['intent']}*")
     done = stt["define"] is not None
     choices = {}
@@ -433,6 +455,7 @@ def _chart_alt(ch: dict, seg: str) -> str:
 
 
 def stage_dashboard(sc: dict) -> None:
+    design_note(f"dashboard_{sc['id']}")
     sid, stt = sc["id"], state(sc["id"])
     charts = {c["id"]: c for c in sc["charts"]}
     traps = C.traps(sid)
@@ -643,6 +666,7 @@ def _flag_review(sc: dict, charts: dict, traps: list[dict], res: dict) -> None:
     sid, stt = sc["id"], state(sc["id"])
     by_id = {t["id"]: t for t in traps}
     st.subheader("Review")
+    design_note("review")
     a, b, c = st.columns(3)
     spotted = res.get("spotted", res["detected"] + res["partial"])
     a.metric("Issues spotted", f"{spotted} of {res['n_traps']}",
@@ -712,6 +736,7 @@ def _findings_panel(sc: dict) -> None:
 
 
 def stage_decision(sc: dict) -> None:
+    design_note("decide")
     sid, stt = sc["id"], state(sc["id"])
     d = sc["decision"]
     done = stt["decision"] is not None
@@ -796,6 +821,7 @@ def stage_decision(sc: dict) -> None:
 
 # ------------------------------------------------------------------ stage: summary
 def stage_summary(sc: dict) -> None:
+    design_note("summary")
     sid, stt = sc["id"], state(sc["id"])
     fr, dr = stt["flag_result"], stt["decision"]
     st.subheader("Your results for this scenario")
@@ -854,6 +880,7 @@ def scenario_page(sc: dict) -> None:
 
 def results_page() -> None:
     st.title("My results")
+    design_note("results")
     rows = []
     for sc in C.scenarios():
         stt = state(sc["id"])
@@ -919,6 +946,7 @@ def _confidence_pattern() -> None:
 def primer_page() -> None:
     """Plain-language introductory lessons, for learners outside the target audience (peer feedback)."""
     st.title(PRIMER_PAGE)
+    design_note("primer")
     st.write(PRIMER["intro"])
     with st.container(border=True):
         st.markdown(f"**How to read the charts.** {PRIMER['how_to_read']}")
@@ -1004,6 +1032,7 @@ def check_page(form: str) -> None:
     items, a = COURSE["forms"][form_for(form)], assess()
     pre = form == "pre"
     st.title(PRE_PAGE if pre else POST_PAGE)
+    design_note("check_pre" if pre else "check_post")
     st.write(COURSE["check_intro_pre"] if pre else COURSE["check_intro_post"])
     if pre:
         with st.expander("About your data (please read)", expanded=form not in assess()):
@@ -1087,6 +1116,7 @@ def transfer_page() -> None:
     """Transfer task in a new context (Instant Credit Line Increase): plan (LO2), read (LO3), decide (LO4)."""
     cfg, a = COURSE["transfer"], assess()
     st.title(TRANSFER_PAGE)
+    design_note("transfer")
     st.subheader(cfg["title"])
     with st.container(border=True):
         st.write(cfg["memo"])
@@ -1152,6 +1182,7 @@ def transfer_page() -> None:
 
 def reflect_page() -> None:
     st.title(REFLECT_PAGE)
+    design_note("reflect")
     a = assess()
     if "reflect" in a:
         st.success("Thank you. Your full results are on the next page, and you can download your activity log "

@@ -1,5 +1,6 @@
 """End-to-end run through every scenario using Streamlit's AppTest harness."""
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -452,7 +453,9 @@ def test_results_name_misconceptions_and_offer_checklist():
 
 
 def test_answer_positions_are_not_a_cue():
-    at = AppTest.from_file(APP, default_timeout=30).run()
+    at = AppTest.from_file(APP, default_timeout=30)
+    at.query_params["order"] = "AB"                     # Form A in the before slot
+    at.run()
     _goto(at, "Quick check (before)")
     positions = []
     for it in COURSE["forms"]["pre"]:
@@ -514,3 +517,25 @@ def test_quick_check_forms_are_counterbalanced_and_logged():
 def test_form_order_is_random_without_a_link_parameter():
     seen = {AppTest.from_file(APP, default_timeout=30).run().session_state["form_order"] for _ in range(12)}
     assert seen == {"AB", "BA"}
+
+
+def test_design_notes_off_by_default_and_on_with_toggle_or_link():
+    at = AppTest.from_file(APP, default_timeout=30).run()
+    assert not any("Design note." in i.value for i in at.info)
+    at.toggle(key="design_notes").set_value(True).run()
+    assert any("Design note." in i.value and "Advance organizer" in i.value for i in at.info)
+    for page in ("Quick check (before)", "Scenario 1: Adoption", "Apply it: a new feature", "My results"):
+        _goto(at, page)
+        assert any("Design note." in i.value for i in at.info), page
+    at2 = AppTest.from_file(APP, default_timeout=30)
+    at2.query_params["notes"] = "1"
+    at2.run()
+    assert any("Design note." in i.value for i in at2.info)
+
+
+def test_every_design_note_key_is_used():
+    src = Path(APP).read_text()
+    keys = set(COURSE["design_notes"]) - {"intro"}
+    used = set(re.findall(r'design_note\("([a-z_]+)"', src)) | {f"dashboard_{s['id']}" for s in SCENARIOS}
+    used |= {"check_pre", "check_post"}
+    assert keys <= used, keys - used

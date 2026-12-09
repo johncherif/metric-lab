@@ -58,6 +58,10 @@ For the evaluation, the same app serves two arms:
 - **Written guide arm:** the link with `?arm=guide` appended. The primer and scenarios are replaced by
   *Read the guide* (`docs/Written_Guide.md`); everything else is identical. The activity log records the arm.
 
+Other link options: `?order=AB` or `?order=BA` fixes which quick-check form comes first (otherwise random and
+logged), and `?notes=1` turns on **design notes**, short notes for reviewers naming the course principle behind
+each feature (also a toggle in the sidebar; off by default).
+
 `docs/Written_Guide.md` and `docs/Assessments.md` are generated from the content files, so they always match
 the app. Regenerate them after changing content:
 

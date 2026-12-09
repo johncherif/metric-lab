@@ -197,6 +197,18 @@ Reading five more peer proposals suggested three additions.
 
 Recorded as future work: showing weeks 13 to 26 after a decision so learners see the consequences (defaults rising, cannibalization) of shipping too early; spaced review of missed patterns; and a manager view that aggregates a team's logs. 79 tests.
 
+## Review pass against the assignment and course lessons (Dec 9)
+
+| Finding | Change | Principle |
+|---|---|---|
+| The rubric scores whether the app "visibly enacts principles ... in how it actually behaves, not only in what the report claims". | A **design notes** toggle (sidebar, or `?notes=1`) adds a short note to each feature naming the principle behind it: 19 notes, from the advance organizer on the start page to the SAMR framing of the guide arm. Off by default, so learners don't see it. | Making design rationale inspectable. |
+| The evaluation had analyses but no stated hypotheses. | Four hypotheses (after-check, transfer, false alarms, calibration), each with the conclusion it would license; secondary analyses labeled exploratory. | Hypotheses, power and sample size. |
+| Qualitative data was limited to coded reflections. | Purposeful interviews (4 to 6) and pilot think-alouds, a codebook, and a joint display that integrates them with the numbers. | Qualitative data collection; mixed methods. |
+| Finance terms may disadvantage non-analysts. | Scores and item difficulty compared by role as a fairness check. | Measurement fairness. |
+| A test of answer positions depended on the random form order. | The test fixes the order. | Test reliability. |
+
+81 tests.
+
 ## Known limitations (candidates for future work)
 
 * **Flags are chart-level, not line-level.** On multi-line charts (default rate by product), a flag cannot specify which
