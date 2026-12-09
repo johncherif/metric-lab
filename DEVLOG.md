@@ -185,6 +185,18 @@ Reviewing a classmate's proposal (ChartCheck, on misleading chart encodings) sur
 
 Also added to the evaluation plan: false alarms (sound charts marked as misleading in the transfer task) as a secondary measure, since practice could raise detection simply by making learners suspicious of every chart, and a check for form-order effects. Two tests cover the new behavior (75 in total).
 
+## Ideas from classmates' proposals (Dec 8)
+
+Reading five more peer proposals suggested three additions.
+
+| Source idea | Change | Principle |
+|---|---|---|
+| Misconception-based distractors with targeted feedback (Frontier, introductory microeconomics) | Every quick-check distractor is tagged with the misconception it reflects (nine in all, including the three from the proposal). After the transfer task, *My results* lists the misconceptions behind wrong answers before and after, with a short explanation of each that remains. Counts are logged with each check. | Conceptual change: name the belief, not only the miss (Posner et al., 1982); evidence-centered design. |
+| A downloadable protocol checklist at the end (InfantGuard, infant triage) | *Launch review checklist* download on the Reflect and *My results* pages: measurement plan, dashboard checks and review habits. Both arms receive it. | Transfer to the workplace: a job aid for the real task. |
+| Validated instruments instead of homemade survey items (Frontier's IMI; InfantGuard's SUS) | The evaluation's exit survey uses the System Usability Scale and two Intrinsic Motivation Inventory subscales (value/usefulness, perceived competence). The app's short reflection is unchanged, to keep it short. | Measurement validity. |
+
+Recorded as future work: showing weeks 13 to 26 after a decision so learners see the consequences (defaults rising, cannibalization) of shipping too early; spaced review of missed patterns; and a manager view that aggregates a team's logs. 79 tests.
+
 ## Known limitations (candidates for future work)
 
 * **Flags are chart-level, not line-level.** On multi-line charts (default rate by product), a flag cannot specify which

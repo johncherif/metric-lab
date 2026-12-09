@@ -21,7 +21,7 @@ A two-arm randomized comparison, run entirely online and asynchronously.
    - **Quick-check order:** within each arm, the app randomly assigns each session Form A before and Form B after, or the reverse, and logs the order (a study link can fix it with `?order=AB` or `?order=BA` to keep the arms balanced). Counterbalancing spreads any difference in form difficulty evenly across arms and keeps it from passing for learning.
    - **Metric Lab arm:** the standard link. The path is: quick check (before), Learn the basics, Scenarios 1 to 3, quick check (after), Apply it, Reflect.
    - **Written guide arm:** the same link with `?arm=guide`. Learn the basics and the three scenarios are replaced by one page, *Read the guide*, which covers the same framework, products, seven patterns, scenario memos, charts, and expert reasoning as static text and charts. It is generated from the app's own content files, so the two arms cannot drift apart. Everything else is identical.
-3. **Session.** Participants complete the path, then download and send their activity log file (one click on *My results*).
+3. **Session.** Participants complete the path, then download and send their activity log file (one click on *My results*), and complete a short exit survey: the System Usability Scale and two Intrinsic Motivation Inventory subscales (about four minutes).
 4. **Delayed check (optional).** Two weeks later, participants retake the after-check form, to test retention and to partly offset novelty effects.
 
 ## 4. Measures
@@ -36,7 +36,10 @@ All measures are collected in the app's activity log. The evidence-centered desi
 | **Calibration** | "How many of these 12 did you get right?" after each check, compared with the actual score | Metacognition | Yes |
 | **False alarms** | Observations on charts with nothing wrong (scenarios), and charts marked as misleading when sound (transfer task) | LO3 (discrimination) | Transfer: yes; scenarios: Metric Lab arm only |
 | **Time on task** | Logged per stage and for the guide (opened to finished) | Control variable | Yes |
-| **Experience** | Reflection: ease (1 to 5), usefulness (1 to 5), difficulty (too easy, about right, too hard), misconception held, first habit | Experience | Yes |
+| **Misconceptions** | Misconception behind each wrong quick-check answer (every distractor is tagged; "not sure" excluded) | Conceptual change | Yes |
+| **Usability** | System Usability Scale (SUS; Brooke, 1996): 10 items, scored 0 to 100, administered after the course | Experience | Yes |
+| **Perceived value and competence** | Intrinsic Motivation Inventory (IMI) value/usefulness and perceived competence subscales, adapted wording, 1 to 7 | Motivation | Yes |
+| **Experience (in app)** | Reflection: ease (1 to 5), usefulness (1 to 5), difficulty (too easy, about right, too hard), misconception held, first habit | Experience | Yes |
 | **Process data** | Observations, patterns chosen, spotted vs. named precisely, hints and timing, coverage confidence | Formative, redesign | Metric Lab arm only |
 
 ## 5. Analysis
@@ -46,6 +49,8 @@ All measures are collected in the app's activity log. The evidence-centered desi
 - **Time on task:** compare between arms. If the arms differ substantially, add time as a covariate, as a sensitivity analysis rather than the primary result. This answers Yanze's Milestone 1 peer-review point that a difference could simply reflect more time spent.
 - **False alarms:** the rate at which sound charts in the transfer task are marked as misleading, compared between arms. A practice-based arm could raise detection simply by making learners suspicious of every chart; a higher false-alarm rate alongside a higher hit rate would show that, not better judgment. Within the Metric Lab arm, observations on sound scenario charts are reported descriptively.
 - **Form order:** a check that the after-check score does not depend on which form came first; if it does, form order is added as a covariate.
+- **Misconceptions:** the proportion of participants still holding each misconception on the after-check, compared between arms, and how many misconceptions held before were absent after. The three this project targets (adoption equals success, volume equals value, no losses yet means low risk) are reported individually. Participants' own answer to the reflection question "which idea did you hold most?" is compared with what their answers show.
+- **Usability and motivation:** SUS scores are compared between arms and against the published average of about 68; IMI subscale means are compared between arms. Both instruments are used instead of homemade items because their reliability has been established, and SUS gives a benchmark. They take about four minutes, so they are given in the study's exit survey rather than added to the app's short reflection.
 - **Calibration:** absolute difference between estimated and actual after-check score, compared between arms.
 - **Outcome-level view:** gains for each learning outcome, descriptively, to see where each arm helps.
 - **Qualitative:** reflection answers coded thematically (for example, which misconception participants held, and which check they plan to run first), then read alongside the quantitative results.
@@ -96,6 +101,8 @@ No personal identifiers are collected, logs are stored only by the researcher, a
 
 ## References
 
+- Brooke, J. (1996). SUS: A "quick and dirty" usability scale. In P. W. Jordan, B. Thomas, B. A. Weerdmeester, & I. L. McClelland (Eds.), *Usability evaluation in industry* (pp. 189–194). Taylor & Francis.
 - Kraft, M. A. (2020). Interpreting effect sizes of education interventions. *Educational Researcher, 49*(4), 241–253. https://doi.org/10.3102/0013189X20912798
-- Shute, V. J. (2011). Stealth assessment in computer-based games to support learning. In S. Tobias & J. D. Fletcher (Eds.), *Computer games and instruction* (pp. 503–524). Information Age.
+- McAuley, E., Duncan, T., & Tammen, V. V. (1989). Psychometric properties of the Intrinsic Motivation Inventory in a competitive sport setting: A confirmatory factor analysis. *Research Quarterly for Exercise and Sport, 60*(1), 48–58. https://doi.org/10.1080/02701367.1989.10607413
 - National Commission for the Protection of Human Subjects of Biomedical and Behavioral Research. (1979). *The Belmont Report.* U.S. Department of Health, Education, and Welfare.
+- Shute, V. J. (2011). Stealth assessment in computer-based games to support learning. In S. Tobias & J. D. Fletcher (Eds.), *Computer games and instruction* (pp. 503–524). Information Age.

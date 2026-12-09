@@ -869,6 +869,8 @@ def results_page() -> None:
                                          "Sure you found everything?"]).set_index("Scenario"))
     _confidence_pattern()
     _course_results()
+    st.subheader("Take it with you")
+    _checklist_button("dl_checklist_results")
     st.download_button("Download activity log (CSV)", to_csv(), "metric_lab_log.csv", "text/csv", key="dl_results")
 
 
@@ -1037,10 +1039,12 @@ def check_page(form: str) -> None:
             r["correct"] = r["correct"] and not r["not_sure"]
         res["n_not_sure"] = sum(r["not_sure"] for r in res["results"])
         res["estimate"] = st.session_state.get(f"{form}_estimate")
+        res["misconceptions"] = S.misconceptions_held(res["results"], items)
         a[form] = res
         log("course", form, "check_submitted", form_version="A" if form_for(form) == "pre" else "B",
             n_correct=res["n_correct"], n_total=res["n_total"],
             estimate=res["estimate"], not_sure=res["n_not_sure"],
+            misconceptions={k: len(v) for k, v in res["misconceptions"].items()},
             answers={r["id"]: r["chosen"] for r in res["results"]}, by_lo=res["by_lo"])
         st.rerun()
 
@@ -1153,6 +1157,7 @@ def reflect_page() -> None:
         st.success("Thank you. Your full results are on the next page, and you can download your activity log "
                    "there.")
         st.button("See my results", type="primary", key="ref_next", on_click=_go("My results"))
+        _checklist_button("dl_checklist_reflect")
         return
     with st.form("reflect"):
         for q in COURSE["reflect"]:
@@ -1198,6 +1203,34 @@ def _course_results() -> None:
                  "reviewer's rating.")
     if post and a.get("transfer"):
         st.button("See explanations for every after-check question", key="res_post_expl", on_click=_go(POST_PAGE))
+        _misconceptions(pre, post)
+
+
+def _misconceptions(pre: dict | None, post: dict) -> None:
+    """Name the misconceptions behind wrong answers, before and after, instead of only a score. Shown only once
+    the transfer task is done, like the answer explanations, so it cannot cue that task."""
+    st.subheader("Misconceptions to watch")
+    st.caption("Each wrong answer on the quick checks reflects a common misconception. \"I'm not sure\" answers "
+               "are not counted.")
+    labels = COURSE["misconceptions"]
+    before, after = (pre or {}).get("misconceptions", {}), post.get("misconceptions", {})
+    seen = [m for m in labels if m in before or m in after]
+    if not seen:
+        st.success("None of your answers on the after-check reflected a common misconception.")
+        return
+    rows = [[labels[m]["label"], len(before.get(m, [])) if pre else "", len(after.get(m, []))] for m in seen]
+    st.table(pd.DataFrame(rows, columns=["Misconception", "Before", "After"]).set_index("Misconception"))
+    for m in seen:
+        if m in after:
+            st.warning(f"**{labels[m]['label']}.** {labels[m]['explain']}")
+    if gone := [labels[m]["label"] for m in seen if m in before and m not in after]:
+        st.success("Not seen on your after-check: " + "; ".join(gone) + ".")
+
+
+def _checklist_button(key: str) -> None:
+    st.download_button("Download the launch review checklist", S.checklist_markdown(COURSE["checklist"]),
+                       "launch_review_checklist.md", "text/markdown", key=key,
+                       help="A one-page job aid for your next real launch review.")
 
 
 def main() -> None:

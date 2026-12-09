@@ -59,7 +59,11 @@
           "The app-uninstall rate after launch"
         ],
         "answer": 0,
-        "why": "Impressions rise whenever the button is shown more, whether or not anyone uses it."
+        "why": "Impressions rise whenever the button is shown more, whether or not anyone uses it.",
+        "misconception": {
+          "1": "roles",
+          "2": "roles"
+        }
       },
       {
         "id": "q2",
@@ -72,7 +76,11 @@
           "App opens per day"
         ],
         "answer": 1,
-        "why": "A guardrail must not get worse while you grow: easier reordering should not create more regretted orders."
+        "why": "A guardrail must not get worse while you grow: easier reordering should not create more regretted orders.",
+        "misconception": {
+          "0": "adoption",
+          "2": "adoption"
+        }
       },
       {
         "id": "q3",
@@ -85,7 +93,11 @@
           "The number of shows in the catalog"
         ],
         "answer": 1,
-        "why": "It measures the goal (watching what they enjoy), not just how often autoplay fired."
+        "why": "It measures the goal (watching what they enjoy), not just how often autoplay fired.",
+        "misconception": {
+          "0": "adoption",
+          "2": "volume"
+        }
       },
       {
         "id": "q4",
@@ -98,7 +110,11 @@
           "Customers who used Round-Up at least once"
         ],
         "answer": 1,
-        "why": "Only customers who were offered the feature could have adopted it."
+        "why": "Only customers who were offered the feature could have adopted it.",
+        "misconception": {
+          "0": "denominator",
+          "2": "denominator"
+        }
       },
       {
         "id": "q5",
@@ -111,7 +127,11 @@
           "Use the 7-day rate instead and call it 30-day"
         ],
         "answer": 1,
-        "why": "The time window has to have fully passed for the people you count."
+        "why": "The time window has to have fully passed for the people you count.",
+        "misconception": {
+          "0": "window",
+          "2": "window"
+        }
       },
       {
         "id": "q6",
@@ -124,7 +144,11 @@
           "It's a normal seasonal dip"
         ],
         "answer": 1,
-        "why": "When the bottom of the fraction changes, the rate can fall even if nobody's behavior changed."
+        "why": "When the bottom of the fraction changes, the rate can fall even if nobody's behavior changed.",
+        "misconception": {
+          "0": "every_change",
+          "2": "noise"
+        }
       },
       {
         "id": "q7",
@@ -137,7 +161,11 @@
           "New students started completing more"
         ],
         "answer": 1,
-        "why": "Simpson's paradox: a total can move opposite to every group when the mix changes."
+        "why": "Simpson's paradox: a total can move opposite to every group when the mix changes.",
+        "misconception": {
+          "0": "totals",
+          "2": "totals"
+        }
       },
       {
         "id": "q8",
@@ -150,7 +178,11 @@
           "Usage will keep falling"
         ],
         "answer": 1,
-        "why": "Launch-week curiosity fades. The settled level is the real baseline."
+        "why": "Launch-week curiosity fades. The settled level is the real baseline.",
+        "misconception": {
+          "0": "every_change",
+          "2": "every_change"
+        }
       },
       {
         "id": "q9",
@@ -163,7 +195,11 @@
           "Nothing; it's random"
         ],
         "answer": 1,
-        "why": "Rules create bunching at their cutoffs."
+        "why": "Rules create bunching at their cutoffs.",
+        "misconception": {
+          "0": "noise",
+          "2": "noise"
+        }
       },
       {
         "id": "q10",
@@ -176,7 +212,11 @@
           "Write-offs will stay at zero"
         ],
         "answer": 1,
-        "why": "Write-offs lag by months. An early signal tells you where they are heading."
+        "why": "Write-offs lag by months. An early signal tells you where they are heading.",
+        "misconception": {
+          "0": "no_losses",
+          "2": "no_losses"
+        }
       },
       {
         "id": "q11",
@@ -189,7 +229,11 @@
           "$19M"
         ],
         "answer": 1,
-        "why": "Most of the new balances moved from an existing product."
+        "why": "Most of the new balances moved from an existing product.",
+        "misconception": {
+          "0": "volume",
+          "2": "volume"
+        }
       },
       {
         "id": "q12",
@@ -202,7 +246,11 @@
           "Roll back: complaints rose"
         ],
         "answer": 1,
-        "why": "The feature works for its original audience; the problem is specific and fixable, so iterate and monitor."
+        "why": "The feature works for its original audience; the problem is specific and fixable, so iterate and monitor.",
+        "misconception": {
+          "0": "adoption",
+          "2": "every_change"
+        }
       }
     ],
     "post": [
@@ -217,7 +265,11 @@
           "Complaints filed after a chat"
         ],
         "answer": 0,
-        "why": "Displays grow whenever the widget is shown more, whether or not it helps anyone."
+        "why": "Displays grow whenever the widget is shown more, whether or not it helps anyone.",
+        "misconception": {
+          "1": "roles",
+          "2": "roles"
+        }
       },
       {
         "id": "q2",
@@ -230,7 +282,11 @@
           "Daily app sessions"
         ],
         "answer": 1,
-        "why": "Locking should not create confused customers whose cards fail; that must not get worse."
+        "why": "Locking should not create confused customers whose cards fail; that must not get worse.",
+        "misconception": {
+          "0": "adoption",
+          "2": "adoption"
+        }
       },
       {
         "id": "q3",
@@ -243,7 +299,11 @@
           "Daily active users"
         ],
         "answer": 1,
-        "why": "It measures the goal itself, not activity around it."
+        "why": "It measures the goal itself, not activity around it.",
+        "misconception": {
+          "0": "adoption",
+          "2": "adoption"
+        }
       },
       {
         "id": "q4",
@@ -256,7 +316,11 @@
           "Customers who clicked"
         ],
         "answer": 1,
-        "why": "Only people who saw the banner could have clicked it."
+        "why": "Only people who saw the banner could have clicked it.",
+        "misconception": {
+          "0": "denominator",
+          "2": "denominator"
+        }
       },
       {
         "id": "q5",
@@ -269,7 +333,11 @@
           "Renewal rates are always 100% at first, so it's fine"
         ],
         "answer": 1,
-        "why": "The time window has to have fully passed before the rate means anything."
+        "why": "The time window has to have fully passed before the rate means anything.",
+        "misconception": {
+          "0": "window",
+          "2": "window"
+        }
       },
       {
         "id": "q6",
@@ -282,7 +350,11 @@
           "Survey fatigue"
         ],
         "answer": 1,
-        "why": "Who is in the denominator changed, so the rate moved for a reason unrelated to service."
+        "why": "Who is in the denominator changed, so the rate moved for a reason unrelated to service.",
+        "misconception": {
+          "0": "every_change",
+          "2": "noise"
+        }
       },
       {
         "id": "q7",
@@ -295,7 +367,11 @@
           "Drivers got faster"
         ],
         "answer": 1,
-        "why": "Simpson's paradox: the mix of cities shifted."
+        "why": "Simpson's paradox: the mix of cities shifted.",
+        "misconception": {
+          "0": "totals",
+          "2": "totals"
+        }
       },
       {
         "id": "q8",
@@ -308,7 +384,11 @@
           "Remove them before usage falls further"
         ],
         "answer": 1,
-        "why": "The settled level, not the launch spike, is the baseline."
+        "why": "The settled level, not the launch spike, is the baseline.",
+        "misconception": {
+          "0": "every_change",
+          "2": "every_change"
+        }
       },
       {
         "id": "q9",
@@ -321,7 +401,11 @@
           "Nothing; it's random"
         ],
         "answer": 1,
-        "why": "A cliff at a rule boundary means the rule is shaping behavior."
+        "why": "A cliff at a rule boundary means the rule is shaping behavior.",
+        "misconception": {
+          "0": "noise",
+          "2": "noise"
+        }
       },
       {
         "id": "q10",
@@ -334,7 +418,11 @@
           "Charge-offs will stay at zero"
         ],
         "answer": 1,
-        "why": "The final outcome lags; the early signal is what you can act on."
+        "why": "The final outcome lags; the early signal is what you can act on.",
+        "misconception": {
+          "0": "no_losses",
+          "2": "no_losses"
+        }
       },
       {
         "id": "q11",
@@ -347,7 +435,11 @@
           "9,500 customers gained"
         ],
         "answer": 1,
-        "why": "Most of the growth moved from an existing product."
+        "why": "Most of the growth moved from an existing product.",
+        "misconception": {
+          "0": "volume",
+          "2": "volume"
+        }
       },
       {
         "id": "q12",
@@ -360,7 +452,11 @@
           "Roll back: overdrafts rose"
         ],
         "answer": 1,
-        "why": "The harm is specific to one group and fixable; iterate and monitor the guardrail."
+        "why": "The harm is specific to one group and fixable; iterate and monitor the guardrail.",
+        "misconception": {
+          "0": "adoption",
+          "2": "every_change"
+        }
       }
     ]
   },
@@ -587,5 +683,79 @@
       ]
     }
   ],
-  "consent": "Taking part is voluntary, and you can stop at any time. Metric Lab collects no names, emails, or employer information. It keeps an anonymous log of your answers and the time you spend, which stays in your browser until you choose to download it on the My results page. If you are part of the study, you'll be asked to send that file; it is used only to evaluate this course. Nothing here assesses your job performance."
+  "consent": "Taking part is voluntary, and you can stop at any time. Metric Lab collects no names, emails, or employer information. It keeps an anonymous log of your answers and the time you spend, which stays in your browser until you choose to download it on the My results page. If you are part of the study, you'll be asked to send that file; it is used only to evaluate this course. Nothing here assesses your job performance.",
+  "misconceptions": {
+    "adoption": {
+      "label": "Adoption equals success",
+      "explain": "Counts of people who saw or used a feature say it reached people, not that it worked. Judge success on a rate tied to the goal."
+    },
+    "volume": {
+      "label": "Volume equals value",
+      "explain": "Gross totals can include business moved from another product, or counts that were never the goal. Ask what is genuinely new."
+    },
+    "no_losses": {
+      "label": "No losses yet means low risk",
+      "explain": "Credit losses and other slow risks appear months after launch. Watch an early warning signal, such as missed payments, in the meantime."
+    },
+    "roles": {
+      "label": "Metric roles are interchangeable",
+      "explain": "A success metric shows the goal was met, a guardrail must not get worse, and a vanity metric looks impressive but decides nothing. Mixing them up leads to the wrong call."
+    },
+    "denominator": {
+      "label": "Any group will do as the denominator",
+      "explain": "A rate's denominator should be the people who had the chance to act, such as everyone offered the feature, not all users or only those who acted."
+    },
+    "window": {
+      "label": "A metric can be reported before its window has passed",
+      "explain": "A 30-day rate needs 30 days of history. Before that, report what can be measured and say when the real number will be available."
+    },
+    "every_change": {
+      "label": "Every drop means the feature got worse",
+      "explain": "A rate can fall because a new group joined the base, and usage can fall as launch curiosity fades. Check who is counted and when before calling it failure, or overreacting to one signal."
+    },
+    "totals": {
+      "label": "The total tells the whole story",
+      "explain": "A total can move opposite to every group inside it when the mix shifts (Simpson's paradox). That is a real pattern, not bad data: look at the segments."
+    },
+    "noise": {
+      "label": "Odd patterns are just noise",
+      "explain": "Bunching at a price, fee or eligibility cutoff, or a sudden shift, usually has a cause worth naming before it is dismissed."
+    }
+  },
+  "checklist": {
+    "title": "Launch review checklist",
+    "intro": "From Metric Lab. Keep it next to your next launch dashboard.",
+    "sections": [
+      {
+        "heading": "Before launch: write the measurement plan",
+        "items": [
+          "Success metric: one rate tied to the goal, with its numerator, its denominator (everyone who had the chance to act) and its time window.",
+          "Guardrails: what must not get worse, such as credit losses, complaints or cancellations, each with its own window.",
+          "Leading indicators for slow risks, such as early missed payments before write-offs.",
+          "Vanity metrics: name the impressive counts you will not judge the feature on.",
+          "Decision rule: what results would mean ship, iterate or roll back, written before you see the data."
+        ]
+      },
+      {
+        "heading": "Reading the dashboard",
+        "items": [
+          "Did the denominator change? Compare the rate with the size of its base.",
+          "Does the pattern hold in every segment? Filter before concluding.",
+          "Is this a steady state, or a launch spike? Judge on settled weeks.",
+          "Is anything bunching at a price, fee or eligibility cutoff?",
+          "Is growth new, or moved from another product?",
+          "Is the risk signal early or late? Has its window actually passed?",
+          "Did a guardrail get worse while the success metric improved?"
+        ]
+      },
+      {
+        "heading": "In the review",
+        "items": [
+          "State the recommendation, the evidence for it, and what would change your mind.",
+          "Say what you will monitor next and when the lagging metrics will be readable.",
+          "Separate what the data shows from what is still too early to know."
+        ]
+      }
+    ]
+  }
 }

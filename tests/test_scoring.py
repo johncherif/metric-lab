@@ -3,6 +3,8 @@ from pathlib import Path
 
 import pytest
 
+import metric_lab.scoring as S
+
 from metric_lab.scoring import (Flag, calibration, calibration_message, match_flag, score_decision,
                                 score_flags, score_sorting, word_count)
 
@@ -379,3 +381,18 @@ def test_score_transfer():
     cfg = {"plan": [{"id": "p", "answer": 1}], "charts": [{"id": "c", "answer": "none"}], "decision_answer": "iterate"}
     r = score_transfer({"p": 1}, {"c": "guardrail"}, "iterate", cfg)
     assert r["n_correct"] == 2 and r["n_total"] == 3 and r["by_lo"]["LO3"] == (0, 1)
+
+
+def test_misconceptions_held_ignores_right_and_not_sure():
+    items = [{"id": "q1", "answer": 1, "misconception": {"0": "adoption", "2": "volume"}},
+             {"id": "q2", "answer": 0, "misconception": {"1": "adoption", "2": "noise"}}]
+    results = [{"id": "q1", "chosen": 2, "correct": False, "not_sure": False},
+               {"id": "q2", "chosen": 3, "correct": False, "not_sure": True}]
+    assert S.misconceptions_held(results, items) == {"volume": ["q1"]}
+    results[1] = {"id": "q2", "chosen": 1, "correct": False, "not_sure": False}
+    assert S.misconceptions_held(results, items) == {"volume": ["q1"], "adoption": ["q2"]}
+
+
+def test_checklist_markdown():
+    md = S.checklist_markdown({"title": "T", "intro": "I", "sections": [{"heading": "H", "items": ["a", "b"]}]})
+    assert md.startswith("# T") and "## H" in md and "- [ ] a" in md and "- [ ] b" in md

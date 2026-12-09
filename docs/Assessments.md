@@ -28,6 +28,22 @@ Twelve selected-response items each. Item *n* of the two forms targets the same 
 | 11 | LO3 | cannibalization | A bank's new savings account gained $10M in deposits while its older savings account lost $9M. About how much new money came in? **Key:** About $1M | A new premium tier signed up 5,000 customers, and 4,500 of them were already paying for the basic tier. What is the clearest summary? **Key:** Mostly upgrades: about 500 are new to the product |
 | 12 | LO4 | decision | A feature's adoption grew after it was opened to a new customer group. That group's complaints doubled; the original group is unchanged. What do you recommend? **Key:** Iterate: keep it, but change how it reaches the new group, and watch complaints | A savings feature's sign-ups rose after it was offered to younger customers, whose overdraft rate then doubled. Older customers are unchanged. What do you recommend? **Key:** Iterate: keep it, but change it for younger customers, and watch overdrafts |
 
+### Misconception map
+
+Every distractor is tagged with the misconception it reflects, so a wrong answer is evidence of a specific belief, not only of a missed item. After the transfer task, *My results* lists the misconceptions behind a learner's wrong answers before and after ("I'm not sure" is not counted).
+
+| Misconception | What it means | Distractors (item: Form A / Form B) |
+|------|----------|------|
+| Adoption equals success | Counts of people who saw or used a feature say it reached people, not that it worked. Judge success on a rate tied to the goal. | 2: 2/2, 3: 1/2, 12: 1/1 |
+| Volume equals value | Gross totals can include business moved from another product, or counts that were never the goal. Ask what is genuinely new. | 3: 1/0, 11: 2/2 |
+| No losses yet means low risk | Credit losses and other slow risks appear months after launch. Watch an early warning signal, such as missed payments, in the meantime. | 10: 2/2 |
+| Metric roles are interchangeable | A success metric shows the goal was met, a guardrail must not get worse, and a vanity metric looks impressive but decides nothing. Mixing them up leads to the wrong call. | 1: 2/2 |
+| Any group will do as the denominator | A rate's denominator should be the people who had the chance to act, such as everyone offered the feature, not all users or only those who acted. | 4: 2/2 |
+| A metric can be reported before its window has passed | A 30-day rate needs 30 days of history. Before that, report what can be measured and say when the real number will be available. | 5: 2/2 |
+| Every drop means the feature got worse | A rate can fall because a new group joined the base, and usage can fall as launch curiosity fades. Check who is counted and when before calling it failure, or overreacting to one signal. | 6: 1/1, 8: 2/2, 12: 1/1 |
+| The total tells the whole story | A total can move opposite to every group inside it when the mix shifts (Simpson's paradox). That is a real pattern, not bad data: look at the segments. | 7: 2/2 |
+| Odd patterns are just noise | Bunching at a price, fee or eligibility cutoff, or a sudden shift, usually has a cause worth naming before it is dismissed. | 6: 1/1, 9: 2/2 |
+
 ## Transfer task: Apply it: Instant Credit Line Increase
 
 JT Morgan is launching Instant Credit Line Increase (CLI): eligible credit card customers can raise their limit in the app in one tap. Before launch, the product director wants your measurement plan. After eight weeks, she also wants your read of the first results.
@@ -81,5 +97,6 @@ Each observable action is mapped in advance to the outcome it is evidence for (S
 | Recommendation, cited evidence, rationale | Each scenario, step 4 | `decision_submitted` | LO4 | Evaluating trade-offs |
 | Self-rating of the rationale | Each scenario, step 4 | `self_assessment` | Metacognition | Calibration of self-assessment |
 | Pre and post checks, with estimate | Steps 1 and 4 | `check_submitted` | LO1 to LO4 | Learning gain; calibration |
+| Distractor chosen on a quick check | Steps 1 and 4 | `check_submitted` (misconceptions) | LO1 to LO4 | Which misconceptions a learner holds, before and after |
 | Transfer task | Step 5 | `transfer_submitted` | LO2, LO3, LO4 | Transfer to a new feature |
 | Reflection and survey | Step 6 | `reflection_submitted` | Experience | Perceived ease, usefulness, difficulty; misconception held |

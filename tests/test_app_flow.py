@@ -386,6 +386,9 @@ def test_full_course_path_pre_post_transfer_reflect():
     _goto(at, "My results")
     assert not at.exception
     assert any("0 of 12 before, 12 of 12 after" in md.value for md in at.markdown)
+    # all "not sure" before, all right after: no misconceptions either time
+    assert any("Misconceptions to watch" in h.value for h in at.subheader)
+    assert any("None of your answers" in x.value for x in at.success)
     events = [e["event"] for e in at.session_state["events"]]
     for ev in ("check_submitted", "transfer_submitted", "reflection_submitted"):
         assert ev in events
@@ -407,6 +410,45 @@ def test_course_content_integrity():
     pages = {"Quick check (before)", "Learn the basics", "Scenario 1: Adoption", "Quick check (after)",
              "Apply it: a new feature", "Reflect"}
     assert {p["page"] for p in COURSE["path"]} <= pages
+
+
+def test_misconception_tags_cover_every_distractor():
+    labels = COURSE["misconceptions"]
+    for form in ("pre", "post"):
+        for it in COURSE["forms"][form]:
+            tags = it["misconception"]
+            wrong = {str(i) for i in range(len(it["options"])) if i != it["answer"]}
+            assert set(tags) == wrong, (form, it["id"])
+            assert set(tags.values()) <= set(labels)
+    for key in ("adoption", "volume", "no_losses"):           # the three misconceptions in the proposal
+        assert key in labels
+
+
+def test_results_name_misconceptions_and_offer_checklist():
+    at = AppTest.from_file(APP, default_timeout=30)
+    at.query_params["order"] = "AB"
+    at.run()
+    _goto(at, "Quick check (before)")
+    for it in COURSE["forms"]["pre"]:                          # first wrong option everywhere
+        wrong = next(i for i in range(len(it["options"])) if i != it["answer"])
+        at.radio(key=f"pre_{it['id']}").set_value(wrong)
+    at.radio(key="pre_estimate").set_value(10)
+    at.button[0].click().run()
+    held = at.session_state["assess"]["pre"]["misconceptions"]
+    assert "adoption" in held and "no_losses" in held
+    _goto(at, "Quick check (after)")
+    _answer_check(at, "post", right=True)
+    at.button[0].click().run()
+    _goto(at, "My results")
+    assert not any("Misconceptions to watch" in h.value for h in at.subheader)   # hidden until transfer is done
+    at.session_state["assess"]["transfer"] = {"n_correct": 8, "n_total": 8, "by_lo": {}}
+    _goto(at, "Start here")
+    _goto(at, "My results")
+    assert any("Misconceptions to watch" in h.value for h in at.subheader)
+    assert any("Not seen on your after-check" in x.value for x in at.success)
+    assert any(d.label == "Download the launch review checklist" for d in at.get("download_button"))
+    ev = [e for e in at.session_state["events"] if e["event"] == "check_submitted"][0]
+    assert '"misconceptions"' in ev["detail"]
 
 
 def test_answer_positions_are_not_a_cue():

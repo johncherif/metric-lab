@@ -36,7 +36,7 @@ def md(text: str) -> str:
 
 # Machine-read values that must never be escaped: "yfmt" is a Plotly/d3 number format such as
 # "$,.0f" (escaping it broke the dollar axes in Scenario 3, found in live testing).
-_RAW_KEYS = {"yfmt", "id", "col", "num", "den", "kind", "issue", "role", "x_labels", "issue_types", "lo", "concept", "answer", "decision_answer", "page", "type", "values"}
+_RAW_KEYS = {"yfmt", "id", "col", "num", "den", "kind", "issue", "role", "x_labels", "issue_types", "lo", "concept", "answer", "misconception", "decision_answer", "page", "type", "values"}
 
 
 def _escape(obj, path=()):

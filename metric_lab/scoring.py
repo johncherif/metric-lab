@@ -298,6 +298,27 @@ def score_check(answers: dict, items: list[dict], not_sure: int | None = None) -
             "by_lo": by_lo, "results": results, "n_not_sure": sum(r["not_sure"] for r in results)}
 
 
+def misconceptions_held(results: list[dict], items: list[dict]) -> dict:
+    """Map each wrong, non-"not sure" answer to the misconception its distractor reflects (items carry a
+    "misconception" map from option index to misconception id). Returns {misconception id: [item ids]}."""
+    by_id, held = {it["id"]: it for it in items}, {}
+    for r in results:
+        if r["correct"] or r.get("not_sure") or r["chosen"] is None:
+            continue
+        m = by_id[r["id"]].get("misconception", {}).get(str(r["chosen"]))
+        if m:
+            held.setdefault(m, []).append(r["id"])
+    return held
+
+
+def checklist_markdown(cfg: dict) -> str:
+    """The downloadable launch review checklist (a job aid for real launch reviews)."""
+    out = [f"# {cfg['title']}", "", cfg["intro"], ""]
+    for sec in cfg["sections"]:
+        out += [f"## {sec['heading']}", ""] + [f"- [ ] {i}" for i in sec["items"]] + [""]
+    return "\n".join(out)
+
+
 def estimate_message(estimate: int | None, actual: int, total: int) -> str:
     """One calibration question per check: how many do you think you got right?"""
     if estimate is None:

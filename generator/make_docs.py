@@ -182,6 +182,20 @@ def assessments() -> str:
     for a, b in zip(course["forms"]["pre"], course["forms"]["post"]):
         out.append(f"| {a['id'][1:]} | {a['lo']} | {a['concept']} | {raw(a['q'])} **Key:** "
                    f"{raw(a['options'][a['answer']])} | {raw(b['q'])} **Key:** {raw(b['options'][b['answer']])} |")
+    mis = course["misconceptions"]
+    out += ["", "### Misconception map", "",
+            "Every distractor is tagged with the misconception it reflects, so a wrong answer is evidence of a "
+            "specific belief, not only of a missed item. After the transfer task, *My results* lists the "
+            "misconceptions behind a learner's wrong answers before and after (\"I'm not sure\" is not counted).",
+            "", "| Misconception | What it means | Distractors (item: Form A / Form B) |", "|------|----------|------|"]
+    for mid, m in mis.items():
+        where = []
+        for a, b in zip(course["forms"]["pre"], course["forms"]["post"]):
+            na = sum(v == mid for v in a["misconception"].values())
+            nb = sum(v == mid for v in b["misconception"].values())
+            if na or nb:
+                where.append(f"{a['id'][1:]}: {na}/{nb}")
+        out.append(f"| {raw(m['label'])} | {raw(m['explain'])} | {', '.join(where)} |")
     tr = course["transfer"]
     out += ["", f"## Transfer task: {raw(tr['title'])}", "", raw(tr["memo"]), "",
             "**Part A, measurement plan (LO2).** Selected response, auto-scored:", ""]
@@ -216,6 +230,7 @@ def assessments() -> str:
             "| Recommendation, cited evidence, rationale | Each scenario, step 4 | `decision_submitted` | LO4 | Evaluating trade-offs |",
             "| Self-rating of the rationale | Each scenario, step 4 | `self_assessment` | Metacognition | Calibration of self-assessment |",
             "| Pre and post checks, with estimate | Steps 1 and 4 | `check_submitted` | LO1 to LO4 | Learning gain; calibration |",
+            "| Distractor chosen on a quick check | Steps 1 and 4 | `check_submitted` (misconceptions) | LO1 to LO4 | Which misconceptions a learner holds, before and after |",
             "| Transfer task | Step 5 | `transfer_submitted` | LO2, LO3, LO4 | Transfer to a new feature |",
             "| Reflection and survey | Step 6 | `reflection_submitted` | Experience | Perceived ease, usefulness, difficulty; misconception held |",
             ""]
