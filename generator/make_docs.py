@@ -168,16 +168,19 @@ def assessments() -> str:
            "All assessments live inside the app (sidebar steps 1, 4, 5, and 6, and in every scenario). This document "
            "lists them with answer keys for reviewers and raters.", "", "## Learning outcomes", ""]
     out += [f"- **{k}.** {raw(v)}" for k, v in course["outcomes"].items()]
-    out += ["", "## Quick checks (pre and post, parallel forms)", "",
+    out += ["", "## Pre-test and post-test (parallel forms)", "",
+            "In the app these are the *Baseline check* (pre-test) and the *Progress check* (post-test). "
             "Twelve selected-response items each. Item *n* of the two forms targets the same outcome and concept "
             "in a different context. Every item adds \"I'm not sure\" as the last option (scored as incorrect) to "
             "reduce guessing noise. Options appear in a fixed order in which the correct answer's position is "
             "balanced across items. Each form ends with one calibration question: \"How many of these 12 do you "
             "think you got right?\" The order of the forms is counterbalanced: each session is randomly assigned "
             "Form A before and Form B after, or the reverse (a study link can fix the order with `?order=AB` or "
-            "`?order=BA`), and the order is logged. No answers are shown after the before-check, and the "
-            "after-check's item-by-item explanations stay hidden until the transfer task is submitted, because "
-            "they cover the ideas it scores.", "",
+            "`?order=BA`), and the order is logged. After the pre-test, learners see their score next to their "
+            "estimate and a suggested starting point. Answer explanations are optional: learners are told the "
+            "trade-off and choose whether to see them (`baseline_feedback_viewed` is logged, so the evaluation can "
+            "account for it). The post-test's item-by-item explanations stay hidden until the transfer task is "
+            "submitted, because they cover the ideas it scores.", "",
             "| # | Outcome | Concept | Form A | Form B |", "|--|----|--------|----------------|----------------|"]
     for a, b in zip(course["forms"]["pre"], course["forms"]["post"]):
         out.append(f"| {a['id'][1:]} | {a['lo']} | {a['concept']} | {raw(a['q'])} **Key:** "
@@ -229,8 +232,9 @@ def assessments() -> str:
             "| \"How sure are you that you spotted everything?\" | Each scenario, before submitting | `flags_submitted` (coverage) | Metacognition | Calibration of coverage |",
             "| Recommendation, cited evidence, rationale | Each scenario, step 4 | `decision_submitted` | LO4 | Evaluating trade-offs |",
             "| Self-rating of the rationale | Each scenario, step 4 | `self_assessment` | Metacognition | Calibration of self-assessment |",
-            "| Pre and post checks, with estimate | Steps 1 and 4 | `check_submitted` | LO1 to LO4 | Learning gain; calibration |",
-            "| Distractor chosen on a quick check | Steps 1 and 4 | `check_submitted` (misconceptions) | LO1 to LO4 | Which misconceptions a learner holds, before and after |",
+            "| Pre- and post-test, with estimate | Steps 1 and 4 | `check_submitted` | LO1 to LO4 | Learning gain; calibration |",
+            "| Choosing to see pre-test explanations | Step 1 | `baseline_feedback_viewed` | Process | Help-seeking; a covariate for the gain |",
+            "| Distractor chosen on the pre- or post-test | Steps 1 and 4 | `check_submitted` (misconceptions) | LO1 to LO4 | Which misconceptions a learner holds, before and after |",
             "| Transfer task | Step 5 | `transfer_submitted` | LO2, LO3, LO4 | Transfer to a new feature |",
             "| Reflection and survey | Step 6 | `reflection_submitted` | Experience | Perceived ease, usefulness, difficulty; misconception held |",
             ""]

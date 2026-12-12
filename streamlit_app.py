@@ -24,10 +24,10 @@ COMMON = C.common()
 ROLES, ISSUES, DECISIONS = COMMON["roles"], COMMON["issue_types"], COMMON["decisions"]
 ROLE_NOUNS = COMMON["role_nouns"]   # "This is a guardrail." reads better than the full option label
 CONF_LEVELS = COMMON["confidence_levels"]
-MIN_WORDS = 15                      # lowered after peer feedback that writing felt like a language test
+MIN_WORDS = 10                      # lowered twice after feedback that writing felt like a language test
 PRIMER = C.primer()
 COURSE = C.course()
-PRE_PAGE, POST_PAGE = "Quick check (before)", "Quick check (after)"
+PRE_PAGE, POST_PAGE = "Baseline check", "Progress check"
 TRANSFER_PAGE, REFLECT_PAGE = "Apply it: a new feature", "Reflect"
 GUIDE_PAGE = "Read the guide"
 GUIDE_FILE = Path(__file__).parent / "docs" / "Written_Guide.md"
@@ -152,14 +152,14 @@ def sidebar() -> str:
     st.sidebar.divider()
     st.sidebar.markdown("**Your progress**")
     a = assess()
-    lines = [("Quick check (before)", "pre" in a)]
+    lines = [(PRE_PAGE, "pre" in a)]
     if arm() == "guide":
         lines.append(("Read the guide", st.session_state.get("guide_done", False)))
     for s in (C.scenarios() if arm() == "lab" else []):
         stg = state(s["id"])["stage"]
         lines.append((s["title"].split(":")[0], "Done" if stg == "summary" else
                       ("Not started" if stg == "brief" else STAGE_LABELS[STAGES.index(stg)])))
-    lines += [("Quick check (after)", "post" in a), ("Apply it", "transfer" in a), ("Reflect", "reflect" in a)]
+    lines += [(POST_PAGE, "post" in a), ("Apply it", "transfer" in a), ("Reflect", "reflect" in a)]
     for name, status in lines:
         status = ("Done" if status else "Not started") if isinstance(status, bool) else status
         st.sidebar.markdown(f"{'**Done**' if status == 'Done' else status} · {name}")
@@ -232,8 +232,8 @@ def start_page() -> None:
         c1.markdown(f"**{i}. {step['step']}** · about {step['minutes']} min  \n{step['why']}")
         c2.button("Open", key=f"path_{i}", on_click=lambda p=step["page"]: st.session_state.update(page=p),
                   width="stretch")
-    st.caption("Your progress is shown in the sidebar. Every step is optional, but the checks before and after "
-               "show you what changed.")
+    st.caption("Your progress is shown in the sidebar. Every step is optional, but the baseline and progress "
+               "checks show you what changed.")
     st.info(f"**New to dashboards?** Take **{PRIMER_PAGE}** (step 2) before the scenarios: seven short, "
             "plain-language lessons on the ideas the scenarios use. If you read dashboards at work, you can go "
             "straight to Scenario 1 and come back to a lesson whenever the review points you to one.")
@@ -859,7 +859,9 @@ def stage_summary(sc: dict) -> None:
         st.button(f"Go to {nxt[0]['title']}", type="primary", key=f"{sid}_next",
                   on_click=lambda t=nxt[0]["title"]: st.session_state.update(page=t))
     else:
-        st.info("You have completed all scenarios. Download your activity log from the sidebar.")
+        st.success(f"You have completed all three scenarios. Next: the **{POST_PAGE}**, the same ideas in new "
+                   "situations, compared with your baseline.")
+        st.button(f"Go to the {POST_PAGE}", type="primary", key=f"{sid}_next", on_click=_go(POST_PAGE))
     if st.button("Restart this scenario", key=f"{sid}_restart"):
         reset_scenario(sid)
         st.rerun()
@@ -1042,7 +1044,7 @@ def check_page(form: str) -> None:
         _check_result(form)
         return
     if not pre and "pre" not in a:
-        st.caption("Tip: the before-check is in the sidebar. Without it, you'll see this score but no comparison.")
+        st.caption(f"Tip: the {PRE_PAGE.lower()} is in the sidebar. Without it, you'll see this score but no comparison.")
     order = shuffled(items, f"check_{form}")    # stable shuffle; the parallel item is in a different position
     with st.form(f"check_{form}"):
         for n, it in enumerate(order, 1):
@@ -1082,8 +1084,7 @@ def _check_result(form: str) -> None:
     a, items = assess(), COURSE["forms"][form_for(form)]
     res = a[form]
     if form == "pre":
-        st.success(f"Saved. You'll see your results at the end, next to your after-check. "
-                   f"({res['n_not_sure']} answered \"not sure\": that's useful information, not a mistake.)")
+        _baseline_result(res, items)
         c1, c2 = st.columns(2)
         c1.button(f"Next: {PRIMER_PAGE}", type="primary", key="pre_next_primer", on_click=_go(PRIMER_PAGE),
                   width="stretch")
@@ -1091,9 +1092,9 @@ def _check_result(form: str) -> None:
         return
     pre = a.get("pre")
     c1, c2, c3 = st.columns(3)
-    c1.metric("After", f"{res['n_correct']} of {res['n_total']}")
+    c1.metric("Progress", f"{res['n_correct']} of {res['n_total']}")
     if pre:
-        c2.metric("Before", f"{pre['n_correct']} of {pre['n_total']}")
+        c2.metric("Baseline", f"{pre['n_correct']} of {pre['n_total']}")
         c3.metric("Change", f"{res['n_correct'] - pre['n_correct']:+d}")
     if msg := S.estimate_message(res.get("estimate"), res["n_correct"], res["n_total"]):
         st.write(msg)
@@ -1110,6 +1111,44 @@ def _check_result(form: str) -> None:
         head = f"**{it['q']}**  \nAnswer: {it['options'][it['answer']]}. {it['why']}"
         (st.success if r["correct"] else st.warning)(("Right. " if r["correct"] else "Worth another look. ") + head)
     st.button(f"Next: {TRANSFER_PAGE}", type="primary", key="post_next", on_click=_go(TRANSFER_PAGE))
+
+
+def _explanations(results: list[dict], items: list[dict]) -> None:
+    by_id = {it["id"]: it for it in items}
+    for r in results:
+        it = by_id[r["id"]]
+        head = f"**{it['q']}**  \nAnswer: {it['options'][it['answer']]}. {it['why']}"
+        if r.get("not_sure"):
+            st.info("You weren't sure. " + head)
+        else:
+            (st.success if r["correct"] else st.warning)(("Right. " if r["correct"] else "Worth another look. ") + head)
+
+
+def _baseline_result(res: dict, items: list[dict]) -> None:
+    """Score and calibration right away; answer explanations only if the learner chooses them (autonomy),
+    with the trade-off stated, and the choice logged because it can affect the progress-check gain."""
+    fb, a = COURSE["baseline_feedback"], assess()
+    c1, c2, c3 = st.columns(3)
+    c1.metric("Your baseline", f"{res['n_correct']} of {res['n_total']}")
+    if res.get("estimate") is not None:
+        c2.metric("Your estimate", f"{res['estimate']} of {res['n_total']}")
+    c3.metric("\"Not sure\"", res["n_not_sure"])
+    if msg := S.estimate_message(res.get("estimate"), res["n_correct"], res["n_total"]):
+        st.write(msg)
+    st.caption("A low starting score is normal: these are the ideas the course teaches. \"Not sure\" is useful "
+               "information, not a mistake.")
+    weak = res["n_correct"] <= res["n_total"] // 2 or res["n_not_sure"] >= 4
+    st.markdown(fb["suggest_primer"] if weak else fb["suggest_skip"])
+    with st.container(border=True):
+        st.markdown(f"**{fb['prompt']}**")
+        st.caption(fb["tradeoff"])
+        if not a.get("pre_feedback"):
+            if st.button(fb["button"], key="pre_show_feedback"):
+                a["pre_feedback"] = True
+                log("course", "pre", "baseline_feedback_viewed", n_correct=res["n_correct"])
+                st.rerun()
+        else:
+            _explanations(res["results"], items)
 
 
 def transfer_page() -> None:
@@ -1185,10 +1224,13 @@ def reflect_page() -> None:
     design_note("reflect")
     a = assess()
     if "reflect" in a:
-        st.success("Thank you. Your full results are on the next page, and you can download your activity log "
-                   "there.")
-        st.button("See my results", type="primary", key="ref_next", on_click=_go("My results"))
+        st.success("Thank you. Here are your results.")
+        _course_results()
+        st.subheader("Take it with you")
         _checklist_button("dl_checklist_reflect")
+        st.download_button("Download activity log (CSV)", to_csv(), "metric_lab_log.csv", "text/csv",
+                           key="dl_reflect")
+        st.button("See all results, including each scenario", key="ref_next", on_click=_go("My results"))
         return
     with st.form("reflect"):
         for q in COURSE["reflect"]:
@@ -1210,9 +1252,9 @@ def reflect_page() -> None:
 
 def _course_results() -> None:
     a = assess()
-    st.subheader("Before and after")
+    st.subheader("Baseline and progress")
     if not a:
-        st.caption("Take the quick checks and the transfer task to see your progress here.")
+        st.caption("Take the baseline and progress checks and the transfer task to see your progress here.")
         return
     rows = []
     for lo, text in COURSE["outcomes"].items():
@@ -1223,17 +1265,17 @@ def _course_results() -> None:
             c, t = res["by_lo"][lo]
             return f"{c}/{t}"
         rows.append([text, cell("pre"), cell("post"), cell("transfer")])
-    st.table(pd.DataFrame(rows, columns=["Learning outcome", "Before", "After", "Apply it"]).set_index(
+    st.table(pd.DataFrame(rows, columns=["Learning outcome", "Baseline", "Progress", "Apply it"]).set_index(
         "Learning outcome"))
     pre, post = a.get("pre"), a.get("post")
     if pre and post:
-        st.write(f"Quick check: **{pre['n_correct']} of 12 before, {post['n_correct']} of 12 after** "
+        st.write(f"Checks: **{pre['n_correct']} of 12 at baseline, {post['n_correct']} of 12 at progress check** "
                  f"({post['n_correct'] - pre['n_correct']:+d}).")
     if t := a.get("transfer"):
         st.write(f"Apply it: **{t['n_correct']} of {t['n_total']}** auto-scored parts; your rationale awaits a "
                  "reviewer's rating.")
     if post and a.get("transfer"):
-        st.button("See explanations for every after-check question", key="res_post_expl", on_click=_go(POST_PAGE))
+        st.button(f"See explanations for every {POST_PAGE.lower()} question", key="res_post_expl", on_click=_go(POST_PAGE))
         _misconceptions(pre, post)
 
 
@@ -1241,27 +1283,35 @@ def _misconceptions(pre: dict | None, post: dict) -> None:
     """Name the misconceptions behind wrong answers, before and after, instead of only a score. Shown only once
     the transfer task is done, like the answer explanations, so it cannot cue that task."""
     st.subheader("Misconceptions to watch")
-    st.caption("Each wrong answer on the quick checks reflects a common misconception. \"I'm not sure\" answers "
+    st.caption("Each wrong answer on the baseline and progress checks reflects a common misconception. \"I'm not sure\" answers "
                "are not counted.")
     labels = COURSE["misconceptions"]
     before, after = (pre or {}).get("misconceptions", {}), post.get("misconceptions", {})
     seen = [m for m in labels if m in before or m in after]
     if not seen:
-        st.success("None of your answers on the after-check reflected a common misconception.")
+        st.success(f"None of your answers on the {POST_PAGE.lower()} reflected a common misconception.")
         return
     rows = [[labels[m]["label"], len(before.get(m, [])) if pre else "", len(after.get(m, []))] for m in seen]
-    st.table(pd.DataFrame(rows, columns=["Misconception", "Before", "After"]).set_index("Misconception"))
+    st.table(pd.DataFrame(rows, columns=["Misconception", "Baseline", "Progress"]).set_index("Misconception"))
     for m in seen:
         if m in after:
             st.warning(f"**{labels[m]['label']}.** {labels[m]['explain']}")
     if gone := [labels[m]["label"] for m in seen if m in before and m not in after]:
-        st.success("Not seen on your after-check: " + "; ".join(gone) + ".")
+        st.success(f"Not seen on your {POST_PAGE.lower()}: " + "; ".join(gone) + ".")
+
+
+CHECKLIST_PDF = Path(__file__).parent / "docs" / "Launch_Review_Checklist.pdf"
 
 
 def _checklist_button(key: str) -> None:
-    st.download_button("Download the launch review checklist", S.checklist_markdown(COURSE["checklist"]),
-                       "launch_review_checklist.md", "text/markdown", key=key,
-                       help="A one-page job aid for your next real launch review.")
+    """The checklist PDF is built from course.json by generator/make_checklist.py; Markdown is the fallback."""
+    if CHECKLIST_PDF.exists():
+        data, name, mime = CHECKLIST_PDF.read_bytes(), "Launch_Review_Checklist.pdf", "application/pdf"
+    else:
+        data, name, mime = S.checklist_markdown(COURSE["checklist"]), "launch_review_checklist.md", "text/markdown"
+    st.download_button("Download the launch review checklist (PDF)", data, name, mime, key=key,
+                       help="Two pages: checklists, a pattern reference, a measurement plan template and a "
+                            "decision guide for your next real launch review.")
 
 
 def main() -> None:

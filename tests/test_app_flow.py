@@ -154,9 +154,12 @@ def test_full_scenario_flow(sc):
         assert "retrieval_checked" in kinds
 
     nxt = [b for b in at.button if b.key == f"{sid}_next"]
-    if nxt:
-        nxt[0].click().run()
-        assert at.sidebar.radio(key="page").value != sc["title"]
+    assert nxt                                                   # every scenario offers a next step
+    nxt[0].click().run()
+    assert at.sidebar.radio(key="page").value != sc["title"]
+    if sc is SCENARIOS[-1]:
+        assert at.sidebar.radio(key="page").value == "Progress check"
+    if True:
         at.sidebar.radio(key="page").set_value(sc["title"]).run()
 
     _btn(at, f"{sid}_restart").click().run()
@@ -324,26 +327,28 @@ def test_full_course_path_pre_post_transfer_reflect():
     at.query_params["order"] = "AB"                     # Form A before, Form B after
     at.run()
     pages = at.sidebar.radio(key="page").options
-    assert pages[:3] == ["Start here", "Quick check (before)", "Learn the basics"]
-    assert pages[-4:] == ["Quick check (after)", "Apply it: a new feature", "Reflect", "My results"]
+    assert pages[:3] == ["Start here", "Baseline check", "Learn the basics"]
+    assert pages[-4:] == ["Progress check", "Apply it: a new feature", "Reflect", "My results"]
     assert len([b for b in at.button if b.key and b.key.startswith("path_")]) == len(COURSE["path"])
 
     # pre-check: everything "not sure"; no answers revealed
-    _goto(at, "Quick check (before)")
+    _goto(at, "Baseline check")
     at.button[0].click().run()                          # submit with nothing answered
     assert any("Answer every question" in w.value for w in at.warning)
     _answer_check(at, "pre", right=False)
     at.button[0].click().run()
     assert not at.exception
-    assert any("Saved" in s.value for s in at.success)
-    assert not any("Worth another look" in w.value for w in at.warning)
+    m = {x.label: x.value for x in at.metric}
+    assert m["Your baseline"] == "0 of 12" and m["Your estimate"].endswith("of 12") and m['"Not sure"'] == "12"
+    assert any("Learn the basics" in md.value and "Suggested" in md.value for md in at.markdown)
+    assert not any("Worth another look" in w.value for w in at.warning)      # explanations only on request
 
     # post-check: all right, with before/after comparison and per-item feedback
-    _goto(at, "Quick check (after)")
+    _goto(at, "Progress check")
     _answer_check(at, "post", right=True)
     at.button[0].click().run()
     m = {x.label: x.value for x in at.metric}
-    assert m["After"] == "12 of 12" and m["Before"] == "0 of 12" and m["Change"] == "+12"
+    assert m["Progress"] == "12 of 12" and m["Baseline"] == "0 of 12" and m["Change"] == "+12"
     assert any("Confidence" in md.value or "more than you gave" in md.value for md in at.markdown)
     # explanations stay hidden until the transfer task is done (they would cue it)
     assert any("unlock after you finish" in i.value for i in at.info)
@@ -367,7 +372,7 @@ def test_full_course_path_pre_post_transfer_reflect():
     assert {x.label: x.value for x in at.metric}["Auto-scored parts"] == "8 of 8"
 
     # explanations now available
-    _goto(at, "Quick check (after)")
+    _goto(at, "Progress check")
     assert sum(s.value.startswith("Right. ") for s in at.success) == 12
 
     # reflection
@@ -382,11 +387,14 @@ def test_full_course_path_pre_post_transfer_reflect():
     at.run()
     at.button[0].click().run()
     assert any("Thank you" in s.value for s in at.success)
+    # results appear right there, without moving to another page
+    assert any("Baseline and progress" in h.value for h in at.subheader)
+    assert any(d.label.startswith("Download the launch review checklist") for d in at.get("download_button"))
 
     # results and log
     _goto(at, "My results")
     assert not at.exception
-    assert any("0 of 12 before, 12 of 12 after" in md.value for md in at.markdown)
+    assert any("0 of 12 at baseline, 12 of 12 at progress check" in md.value for md in at.markdown)
     # all "not sure" before, all right after: no misconceptions either time
     assert any("Misconceptions to watch" in h.value for h in at.subheader)
     assert any("None of your answers" in x.value for x in at.success)
@@ -408,7 +416,7 @@ def test_course_content_integrity():
     for ch in tr["charts"]:
         assert ch["answer"] in list(common["issue_types"]) + ["none"]
     assert tr["decision_answer"] in common["decisions"]
-    pages = {"Quick check (before)", "Learn the basics", "Scenario 1: Adoption", "Quick check (after)",
+    pages = {"Baseline check", "Learn the basics", "Scenario 1: Adoption", "Progress check",
              "Apply it: a new feature", "Reflect"}
     assert {p["page"] for p in COURSE["path"]} <= pages
 
@@ -429,7 +437,7 @@ def test_results_name_misconceptions_and_offer_checklist():
     at = AppTest.from_file(APP, default_timeout=30)
     at.query_params["order"] = "AB"
     at.run()
-    _goto(at, "Quick check (before)")
+    _goto(at, "Baseline check")
     for it in COURSE["forms"]["pre"]:                          # first wrong option everywhere
         wrong = next(i for i in range(len(it["options"])) if i != it["answer"])
         at.radio(key=f"pre_{it['id']}").set_value(wrong)
@@ -437,7 +445,7 @@ def test_results_name_misconceptions_and_offer_checklist():
     at.button[0].click().run()
     held = at.session_state["assess"]["pre"]["misconceptions"]
     assert "adoption" in held and "no_losses" in held
-    _goto(at, "Quick check (after)")
+    _goto(at, "Progress check")
     _answer_check(at, "post", right=True)
     at.button[0].click().run()
     _goto(at, "My results")
@@ -446,8 +454,8 @@ def test_results_name_misconceptions_and_offer_checklist():
     _goto(at, "Start here")
     _goto(at, "My results")
     assert any("Misconceptions to watch" in h.value for h in at.subheader)
-    assert any("Not seen on your after-check" in x.value for x in at.success)
-    assert any(d.label == "Download the launch review checklist" for d in at.get("download_button"))
+    assert any("Not seen on your progress check" in x.value for x in at.success)
+    assert any(d.label == "Download the launch review checklist (PDF)" for d in at.get("download_button"))
     ev = [e for e in at.session_state["events"] if e["event"] == "check_submitted"][0]
     assert '"misconceptions"' in ev["detail"]
 
@@ -456,7 +464,7 @@ def test_answer_positions_are_not_a_cue():
     at = AppTest.from_file(APP, default_timeout=30)
     at.query_params["order"] = "AB"                     # Form A in the before slot
     at.run()
-    _goto(at, "Quick check (before)")
+    _goto(at, "Baseline check")
     positions = []
     for it in COURSE["forms"]["pre"]:
         opts = [o.replace("\\$", "$") for o in at.radio(key=f"pre_{it['id']}").options]
@@ -475,7 +483,7 @@ def test_guide_arm_replaces_scenarios_and_logs_arm():
     _goto(at, "Read the guide")
     assert not at.exception and len(at.markdown) > 10
     _btn(at, "guide_done_btn").click().run()
-    assert at.sidebar.radio(key="page").value == "Quick check (after)"
+    assert at.sidebar.radio(key="page").value == "Progress check"
     events = [(e["event"], e["detail"]) for e in at.session_state["events"]]
     assert ("arm_assigned", '{"arm": "guide"}') in events
     assert any(e == "guide_finished" for e, _ in events)
@@ -500,7 +508,7 @@ def test_quick_check_forms_are_counterbalanced_and_logged():
     at = AppTest.from_file(APP, default_timeout=30)
     at.query_params["order"] = "BA"
     at.run()
-    _goto(at, "Quick check (before)")
+    _goto(at, "Baseline check")
     first_b = COURSE["forms"]["post"][0]
     assert any(r.key == f"pre_{first_b['id']}" and first_b["q"][:30] in r.label.replace("\\$", "$")
                for r in at.radio)                     # the before slot shows Form B
@@ -524,7 +532,7 @@ def test_design_notes_off_by_default_and_on_with_toggle_or_link():
     assert not any("Design note." in i.value for i in at.info)
     at.toggle(key="design_notes").set_value(True).run()
     assert any("Design note." in i.value and "Advance organizer" in i.value for i in at.info)
-    for page in ("Quick check (before)", "Scenario 1: Adoption", "Apply it: a new feature", "My results"):
+    for page in ("Baseline check", "Scenario 1: Adoption", "Apply it: a new feature", "My results"):
         _goto(at, page)
         assert any("Design note." in i.value for i in at.info), page
     at2 = AppTest.from_file(APP, default_timeout=30)
@@ -539,3 +547,31 @@ def test_every_design_note_key_is_used():
     used = set(re.findall(r'design_note\("([a-z_]+)"', src)) | {f"dashboard_{s['id']}" for s in SCENARIOS}
     used |= {"check_pre", "check_post"}
     assert keys <= used, keys - used
+
+
+def test_baseline_explanations_are_optional_and_logged():
+    at = AppTest.from_file(APP, default_timeout=30)
+    at.query_params["order"] = "AB"
+    at.run()
+    _goto(at, "Baseline check")
+    _answer_check(at, "pre", right=True)
+    at.button[0].click().run()
+    assert {x.label: x.value for x in at.metric}["Your baseline"] == "12 of 12"
+    assert any("go straight to" in md.value for md in at.markdown)              # strong start: skip suggested
+    assert not any(x.value.startswith("Right. ") for x in at.success)
+    _btn(at, "pre_show_feedback").click().run()
+    assert sum(x.value.startswith("Right. ") for x in at.success) == 12
+    assert "baseline_feedback_viewed" in {e["event"] for e in at.session_state["events"]}
+
+
+def test_chart_labels_do_not_share_a_corner():
+    from metric_lab.charts import SHADE
+    assert SHADE["guide"][2] != SHADE["pending"][2]
+    assert SHADE["found"][2] != SHADE["missed"][2]
+
+
+def test_checklist_pdf_is_built():
+    pdf = ROOT / "docs" / "Launch_Review_Checklist.pdf"
+    data = pdf.read_bytes()
+    assert data[:4] == b"%PDF" and len(data) > 10_000
+    assert COURSE["checklist"]["title"].encode() in data          # document title is stored in the metadata

@@ -10,7 +10,7 @@ The comparison isolates the contribution of the simulation itself: interactive p
 
 | | Hypothesis | Test | If supported | If not supported |
 |---|---|---|---|---|
-| **H1** (primary) | After adjusting for the before-check, the Metric Lab arm scores higher on the after-check than the guide arm. | ANCOVA | Practice with feedback adds learning beyond the same content in written form, for this audience. | The content, not the format, may carry the learning; the cheaper guide may serve. |
+| **H1** (primary) | After adjusting for the pre-test, the Metric Lab arm scores higher on the post-test than the guide arm. | ANCOVA | Practice with feedback adds learning beyond the same content in written form, for this audience. | The content, not the format, may carry the learning; the cheaper guide may serve. |
 | **H2** | The Metric Lab arm scores higher on the transfer task (auto-scored parts and rated rationale). | Welch's *t*, rubric scores | The gain carries to an unfamiliar feature. | Gains may be tied to the practiced scenarios. |
 | **H3** | The Metric Lab arm does *not* raise false alarms on the sound transfer chart. | Proportion comparison | Higher detection reflects judgment, not blanket suspicion. | Practice made learners over-suspicious; redesign the sound charts and feedback. |
 | **H4** | The Metric Lab arm is better calibrated after the course (estimate closer to actual score). | Welch's *t* on calibration error | Feedback improved self-monitoring. | Feedback improved scores but not awareness of them. |
@@ -29,11 +29,11 @@ A two-arm randomized comparison, run entirely online and asynchronously.
 
 1. **Consent.** A consent page explains the purpose, the time (about 70 to 80 minutes, in sessions of the participant's choosing), voluntary participation and the right to stop at any point, and that only an anonymous activity log is collected (no names, emails, or employer data). Participants are told they will be compared on learning, not judged on their job skills.
 2. **Assignment.** Participants are randomized by a coin-flip spreadsheet, stratified by self-reported role (analyst vs. product or business), and each receives one link:
-   - **Quick-check order:** within each arm, the app randomly assigns each session Form A before and Form B after, or the reverse, and logs the order (a study link can fix it with `?order=AB` or `?order=BA` to keep the arms balanced). Counterbalancing spreads any difference in form difficulty evenly across arms and keeps it from passing for learning.
-   - **Metric Lab arm:** the standard link. The path is: quick check (before), Learn the basics, Scenarios 1 to 3, quick check (after), Apply it, Reflect.
+   - **Test form order:** within each arm, the app randomly assigns each session Form A before and Form B after, or the reverse, and logs the order (a study link can fix it with `?order=AB` or `?order=BA` to keep the arms balanced). Counterbalancing spreads any difference in form difficulty evenly across arms and keeps it from passing for learning.
+   - **Metric Lab arm:** the standard link. The path is: Baseline check (pre-test), Learn the basics, Scenarios 1 to 3, Progress check (post-test), Apply it, Reflect.
    - **Written guide arm:** the same link with `?arm=guide`. Learn the basics and the three scenarios are replaced by one page, *Read the guide*, which covers the same framework, products, seven patterns, scenario memos, charts, and expert reasoning as static text and charts. It is generated from the app's own content files, so the two arms cannot drift apart. Everything else is identical.
 3. **Session.** Participants complete the path, then download and send their activity log file (one click on *My results*), and complete a short exit survey: the System Usability Scale and two Intrinsic Motivation Inventory subscales (about four minutes).
-4. **Delayed check (optional).** Two weeks later, participants retake the after-check form, to test retention and to partly offset novelty effects.
+4. **Delayed check (optional).** Two weeks later, participants retake the post-test form, to test retention and to partly offset novelty effects.
 
 ## 4. Measures
 
@@ -41,13 +41,13 @@ All measures are collected in the app's activity log. The evidence-centered desi
 
 | Measure | Instrument | Outcomes | Both arms? |
 |---|---|---|---|
-| **Primary: learning gain** | 12-item quick check, parallel Forms A and B, order counterbalanced | LO1 to LO4 (mostly LO1, LO3) | Yes |
+| **Primary: learning gain** | 12-item pre-test and post-test (Baseline and Progress checks in the app), parallel Forms A and B, order counterbalanced | LO1 to LO4 (mostly LO1, LO3) | Yes |
 | **Transfer** | Instant Credit Line Increase task: 8 auto-scored parts (plan, chart reading, decision) plus a written rationale | LO2, LO3, LO4 | Yes |
 | **Rationale quality** | Analytic rubric (4 criteria, 4 levels), rated by two raters blind to arm | LO4 | Yes |
 | **Calibration** | "How many of these 12 did you get right?" after each check, compared with the actual score | Metacognition | Yes |
 | **False alarms** | Observations on charts with nothing wrong (scenarios), and charts marked as misleading when sound (transfer task) | LO3 (discrimination) | Transfer: yes; scenarios: Metric Lab arm only |
 | **Time on task** | Logged per stage and for the guide (opened to finished) | Control variable | Yes |
-| **Misconceptions** | Misconception behind each wrong quick-check answer (every distractor is tagged; "not sure" excluded) | Conceptual change | Yes |
+| **Misconceptions** | Misconception behind each wrong pre- or post-test answer (every distractor is tagged; "not sure" excluded) | Conceptual change | Yes |
 | **Usability** | System Usability Scale (SUS; Brooke, 1996): 10 items, scored 0 to 100, administered after the course | Experience | Yes |
 | **Perceived value and competence** | Intrinsic Motivation Inventory (IMI) value/usefulness and perceived competence subscales, adapted wording, 1 to 7 | Motivation | Yes |
 | **Experience (in app)** | Reflection: ease (1 to 5), usefulness (1 to 5), difficulty (too easy, about right, too hard), misconception held, first habit | Experience | Yes |
@@ -55,14 +55,15 @@ All measures are collected in the app's activity log. The evidence-centered desi
 
 ## 5. Analysis
 
-- **Primary:** ANCOVA on the after-check score with the before-check score as covariate and arm as the factor. Report the adjusted mean difference with a 95% confidence interval and Hedges' *g*. Interpret effect sizes against education-intervention benchmarks (Kraft, 2020), not generic small/medium/large cutoffs.
+- **Primary:** ANCOVA on the post-test score with the pre-test score as covariate and arm as the factor. Report the adjusted mean difference with a 95% confidence interval and Hedges' *g*. Interpret effect sizes against education-intervention benchmarks (Kraft, 2020), not generic small/medium/large cutoffs.
 - **Transfer:** Welch's *t*-test on the auto-scored transfer parts and on the mean rubric score, each with Hedges' *g* and a 95% CI. Inter-rater agreement on the rubric as Cohen's weighted kappa; disagreements of more than one level are resolved by discussion.
 - **Time on task:** compare between arms. If the arms differ substantially, add time as a covariate, as a sensitivity analysis rather than the primary result. This answers Yanze's Milestone 1 peer-review point that a difference could simply reflect more time spent.
 - **False alarms:** the rate at which sound charts in the transfer task are marked as misleading, compared between arms. A practice-based arm could raise detection simply by making learners suspicious of every chart; a higher false-alarm rate alongside a higher hit rate would show that, not better judgment. Within the Metric Lab arm, observations on sound scenario charts are reported descriptively.
-- **Form order:** a check that the after-check score does not depend on which form came first; if it does, form order is added as a covariate.
-- **Misconceptions:** the proportion of participants still holding each misconception on the after-check, compared between arms, and how many misconceptions held before were absent after. The three this project targets (adoption equals success, volume equals value, no losses yet means low risk) are reported individually. Participants' own answer to the reflection question "which idea did you hold most?" is compared with what their answers show.
+- **Pre-test feedback choice:** after the pre-test, every participant sees their score and estimate, and may choose to see answer explanations (logged as `baseline_feedback_viewed`). The choice is offered identically in both arms. Its rate is compared between arms, and a sensitivity analysis adds it as a covariate, because seeing the explanations may raise post-test scores apart from the intervention.
+- **Form order:** a check that the post-test score does not depend on which form came first; if it does, form order is added as a covariate.
+- **Misconceptions:** the proportion of participants still holding each misconception on the post-test, compared between arms, and how many misconceptions held before were absent after. The three this project targets (adoption equals success, volume equals value, no losses yet means low risk) are reported individually. Participants' own answer to the reflection question "which idea did you hold most?" is compared with what their answers show.
 - **Usability and motivation:** SUS scores are compared between arms and against the published average of about 68; IMI subscale means are compared between arms. Both instruments are used instead of homemade items because their reliability has been established, and SUS gives a benchmark. They take about four minutes, so they are given in the study's exit survey rather than added to the app's short reflection.
-- **Calibration:** absolute difference between estimated and actual after-check score, compared between arms.
+- **Calibration:** absolute difference between estimated and actual post-test score, compared between arms.
 - **Outcome-level view:** gains for each learning outcome, descriptively, to see where each arm helps.
 - **Qualitative:** reflection answers coded thematically (for example, which misconception participants held, and which check they plan to run first). In addition, 4 to 6 participants (balanced by arm and role, chosen purposefully) take part in a 15-minute interview after the course, and 2 or 3 of them think aloud during Scenario 1 in the pilot. Interviews ask where they got stuck, what changed their mind, and whether they would use the checklist at work. Transcripts are coded with a short codebook drawn from the outcomes and misconceptions, plus open codes for anything unexpected.
 - **Mixed-methods integration:** quantitative results say *whether* the arms differ; interviews and think-alouds explain *why* and *for whom*. Each quantitative finding is checked against the qualitative data in a joint display (finding, supporting or contradicting quotes, interpretation).
@@ -92,7 +93,7 @@ Detecting a medium effect (d = 0.5) would take about 41 participants per arm eve
 - A small, self-selected sample from one person's network, likely more motivated than typical learners.
 - Novelty may inflate engagement with the simulation; the delayed check partly addresses this.
 - The checks were written by the designer. Item difficulty has not yet been piloted, and the two forms may not be exactly equal in difficulty. Counterbalancing their order keeps a difference from biasing the comparison between arms, but it still adds noise; piloting both forms with 3 to 5 people and swapping items that differ reduces it.
-- Answer explanations for the after-check appear only after the transfer task, so they cannot cue it; but the scenarios (or the guide) necessarily teach the same ideas the transfer task applies. Transfer therefore means applying them to an unfamiliar feature, not discovering them unaided.
+- Answer explanations for the post-test appear only after the transfer task, so they cannot cue it; but the scenarios (or the guide) necessarily teach the same ideas the transfer task applies. Transfer therefore means applying them to an unfamiliar feature, not discovering them unaided.
 - Outcomes are measured on fictional scenarios, not on changes in real launch reviews, which would need a longitudinal field study.
 - Participants cannot be blinded to their arm. Raters can, and are.
 - **Threats to validity.** *Selection:* volunteers differ from typical learners (limits external validity). *Experimenter effects:* the designer recruits and runs the study; a peer runs sessions where possible, sessions follow a script, and raters are blind to arm. *Diffusion:* participants who know each other may share material; they are asked not to until the study ends. *Measurement:* designer-written items (see above). *Generalizability:* one domain (consumer lending) and one feature type; results would not automatically hold for other domains.

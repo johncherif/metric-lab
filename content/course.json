@@ -7,10 +7,10 @@
   },
   "path": [
     {
-      "step": "Quick check (before)",
+      "step": "Baseline check",
       "minutes": 5,
-      "page": "Quick check (before)",
-      "why": "Shows what you already know, so you can see your progress at the end."
+      "page": "Baseline check",
+      "why": "Shows what you already know, with your score right away, so you can see your progress later."
     },
     {
       "step": "Learn the basics",
@@ -25,10 +25,10 @@
       "why": "The practice: review a realistic launch, with support that fades as you go."
     },
     {
-      "step": "Quick check (after)",
+      "step": "Progress check",
       "minutes": 5,
-      "page": "Quick check (after)",
-      "why": "The same ideas in new situations."
+      "page": "Progress check",
+      "why": "The same ideas in new situations, compared with your baseline."
     },
     {
       "step": "Apply it: a new feature",
@@ -44,8 +44,8 @@
     }
   ],
   "not_sure": "I'm not sure",
-  "check_intro_pre": "Twelve quick questions, about five minutes. There is no penalty for guessing, and \"I'm not sure\" is a fine answer: this only shows your starting point. You will see how you did at the end.",
-  "check_intro_post": "Twelve quick questions on the same ideas, in new situations. Answer from what you now know. You will see your before and after scores right away.",
+  "check_intro_pre": "Twelve quick questions, about five minutes. There is no penalty for guessing, and \"I'm not sure\" is a fine answer: this only shows your starting point. You will see your score as soon as you submit.",
+  "check_intro_post": "Twelve quick questions on the same ideas, in new situations. Answer from what you now know. You will see your baseline and progress scores right away.",
   "forms": {
     "pre": [
       {
@@ -723,45 +723,121 @@
     }
   },
   "checklist": {
-    "title": "Launch review checklist",
-    "intro": "From Metric Lab. Keep it next to your next launch dashboard.",
+    "title": "Launch Review Checklist",
+    "subtitle": "A two-page companion for judging a new digital feature. From Metric Lab.",
+    "intro": "Use it twice: before launch, to write the measurement plan, and at every review, to read the dashboard without being fooled.",
     "sections": [
       {
-        "heading": "Before launch: write the measurement plan",
+        "heading": "1. Before launch: write the measurement plan",
         "items": [
-          "Success metric: one rate tied to the goal, with its numerator, its denominator (everyone who had the chance to act) and its time window.",
-          "Guardrails: what must not get worse, such as credit losses, complaints or cancellations, each with its own window.",
-          "Leading indicators for slow risks, such as early missed payments before write-offs.",
-          "Vanity metrics: name the impressive counts you will not judge the feature on.",
-          "Decision rule: what results would mean ship, iterate or roll back, written before you see the data."
+          "Goal: one sentence on what the feature should change for customers and for the business.",
+          "Success metric: a rate tied to that goal, with its numerator, its denominator (everyone who had the chance to act, such as customers offered the feature) and its time window.",
+          "Value metric: what the feature adds compared with a similar group that did not get it, not activity alone.",
+          "Guardrails: what must not get worse (credit losses, complaints, cancellations, call volume), each with its own window and a threshold that would change the decision.",
+          "Leading indicators for slow risks: early missed payments before charge-offs, early cancellations before churn.",
+          "Vanity metrics: name the impressive counts you will not judge the feature on (impressions, downloads, gross volume).",
+          "Segments to watch: customer groups, products and channels where the story could differ from the total.",
+          "Decision rule: what results would mean ship, iterate or roll back, written down before you see any data."
         ]
       },
       {
-        "heading": "Reading the dashboard",
+        "heading": "2. Reading the dashboard",
         "items": [
-          "Did the denominator change? Compare the rate with the size of its base.",
-          "Does the pattern hold in every segment? Filter before concluding.",
-          "Is this a steady state, or a launch spike? Judge on settled weeks.",
+          "Did the denominator change? Compare each rate with the size of its base before reading the trend.",
+          "Does the pattern hold in every segment? Filter by product and customer group before concluding.",
+          "Is this a steady state or a launch spike? Judge on the weeks after curiosity fades.",
           "Is anything bunching at a price, fee or eligibility cutoff?",
-          "Is growth new, or moved from another product?",
-          "Is the risk signal early or late? Has its window actually passed?",
-          "Did a guardrail get worse while the success metric improved?"
+          "Is growth new, or moved from another product you already own?",
+          "Is the risk signal early or late, and has its window actually passed?",
+          "Did a guardrail get worse while the success metric improved?",
+          "Is every chart telling a problem story? Some are simply fine; say so."
         ]
       },
       {
-        "heading": "In the review",
+        "heading": "3. In the review",
         "items": [
-          "State the recommendation, the evidence for it, and what would change your mind.",
-          "Say what you will monitor next and when the lagging metrics will be readable.",
-          "Separate what the data shows from what is still too early to know."
+          "State the recommendation (ship, iterate or roll back), the evidence for it, and what would change your mind.",
+          "Separate what the data shows from what is still too early to know.",
+          "For iterate, name the one specific change and the metric that will show whether it worked.",
+          "Say what you will monitor next, at what threshold, and when the lagging metrics will be readable."
         ]
       }
-    ]
+    ],
+    "patterns_heading": "Seven patterns that mislead launch reviews",
+    "patterns": [
+      [
+        "The base changed",
+        "A rate moves because the group being counted changed, such as a launch to a new, less interested segment.",
+        "Plot the denominator next to the rate."
+      ],
+      [
+        "Simpson's paradox",
+        "The total moves opposite to every group inside it because the mix shifted.",
+        "Split by segment before reading the total."
+      ],
+      [
+        "Novelty spike",
+        "Usage jumps at launch, then fades as curiosity wears off.",
+        "Judge on settled weeks, not week one."
+      ],
+      [
+        "Threshold effect",
+        "Behavior bunches just above a price, fee or eligibility cutoff.",
+        "Look at the distribution around every cutoff."
+      ],
+      [
+        "Lagging indicator",
+        "Risk such as charge-offs appears months after launch.",
+        "Track an early warning signal by monthly cohort."
+      ],
+      [
+        "Cannibalization",
+        "Growth comes from customers moving off another product.",
+        "Net out the decline in related products."
+      ],
+      [
+        "Guardrail getting worse",
+        "A must-not-worsen metric slips while success looks good.",
+        "Check every guardrail before celebrating."
+      ]
+    ],
+    "plan_heading": "Measurement plan template",
+    "plan_rows": [
+      "Success metric",
+      "Value metric",
+      "Guardrail 1",
+      "Guardrail 2",
+      "Leading indicator",
+      "Vanity metric (ignore)"
+    ],
+    "plan_cols": [
+      "Metric",
+      "Numerator",
+      "Denominator",
+      "Window",
+      "Decision threshold"
+    ],
+    "decision_heading": "Decision guide",
+    "decisions": [
+      [
+        "Ship",
+        "Success and value are met on settled data, guardrails are within thresholds, and lagging risks have an early signal that looks healthy."
+      ],
+      [
+        "Iterate",
+        "The feature works for some customers or in some ways, but one specific problem (a segment, a guardrail, a design detail) needs fixing first."
+      ],
+      [
+        "Roll back",
+        "A guardrail is breached in a way you cannot contain, or the apparent success comes from a measurement artifact rather than real value."
+      ]
+    ],
+    "footer": "Metric Lab · JT Morgan and JT FlexBuy are fictional · github.com/johncherif/metric-lab"
   },
   "design_notes": {
     "intro": "Design notes are on. Each note names the course principle behind the feature beside it. They are for reviewers; learners would normally leave them off.",
     "start": "Advance organizer and visibility of system status: the whole path, its purpose and its time cost are shown up front, and the sidebar tracks progress (Gagné: inform learners of the objective; Nielsen).",
-    "check_pre": "Diagnostic pre-test. \"I'm not sure\" reduces guessing noise; nothing is revealed, so it does not teach the after-check; the estimate question measures calibration (Kruger & Dunning). Form order is counterbalanced and logged.",
+    "check_pre": "Diagnostic pre-test. \"I'm not sure\" reduces guessing noise. After submitting, learners see their score next to their own estimate (calibration, Kruger & Dunning) and a suggestion on where to start. Answer explanations are optional: learners choose whether to see them now (autonomy, self-determination theory), are told the trade-off, and the choice is logged. Form order is counterbalanced.",
     "check_post": "Summative check on a parallel form: same outcome and concept per item, new context, so it measures recognition in a new situation, not memory of a question. Explanations unlock only after the transfer task so they cannot cue it. Every distractor is tagged with a misconception.",
     "primer": "Pre-training (Mayer) for learners outside analytics, added after non-analyst testers found the scenarios hard. Optional, so experienced analysts can skip it (expertise reversal effect, Kalyuga).",
     "brief": "Feed up (Hattie & Timperley) and expectancy-value: the memo states the decision required, why it matters and the objectives. The first impression is a committed prediction before analysis (productive failure, Kapur), contrasted with the expert view at the end.",
@@ -778,5 +854,12 @@
     "reflect": "Metacognitive reflection: learners name the misconception they held and the first check they will run at work (self-regulated learning).",
     "results": "Criterion-referenced reporting by learning outcome, not against other learners. Misconceptions are named, not only scored (conceptual change, Posner et al.). The checklist is a job aid for transfer to real launch reviews.",
     "guide": "Evaluation control arm: the same content generated from the same files, as static text. In SAMR terms this is the substitution version of the experience; the study tests whether Metric Lab's modification (practice with feedback on planted data) adds learning."
+  },
+  "baseline_feedback": {
+    "prompt": "Want to see the answers and explanations now?",
+    "tradeoff": "Your choice. Seeing them now lets you learn from your misses right away. Waiting keeps the scenarios' surprises intact, which is where most of the learning happens. Either way, you'll compare your baseline with your progress check later.",
+    "button": "Show answers and explanations",
+    "suggest_primer": "**Suggested next step:** start with **Learn the basics**. Seven short lessons cover the ideas these questions touched on.",
+    "suggest_skip": "**Suggested next step:** you can go straight to **Scenario 1**. Learn the basics is there if you want a refresher."
   }
 }

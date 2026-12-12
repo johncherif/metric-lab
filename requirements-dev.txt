@@ -1,1 +1,2 @@
 pytest==9.1.1
+reportlab>=4.0              # generator/make_checklist.py only; the app serves the built PDF

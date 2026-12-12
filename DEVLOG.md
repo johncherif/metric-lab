@@ -209,6 +209,21 @@ Recorded as future work: showing weeks 13 to 26 after a decision so learners see
 
 81 tests.
 
+## Final polish from my own run-through (Dec 12)
+
+| Finding | Change | Principle |
+|---|---|---|
+| "Quick check (before/after)" described timing, not purpose. | Renamed **Baseline check** and **Progress check** in the app ("baseline" is the audience's own analytics vocabulary); the written documents use pre-test and post-test. | Plain, purposeful labels. |
+| The baseline showed nothing, so learners got no calibration until the end. | The baseline now shows the score next to the learner's own estimate, and suggests where to start: Learn the basics after a weak start, or straight to Scenario 1. | Calibration; expertise reversal (routing). |
+| Some learners want to learn from their misses at once; others benefit from meeting the scenarios' traps unprepared. | Answer explanations are optional, with the trade-off stated; the choice is logged and treated as a covariate in the evaluation. | Autonomy (self-determination theory); measurement validity. |
+| "Analyst: look here" and "Your selection" labels printed on top of each other when they covered the same weeks. | Each shading type labels a different corner. | Legibility. |
+| Rationales required 15 words. | Lowered to 10. | Reduce extraneous load; the rubric judges reasoning, not length. |
+| After Scenario 3 there was no button onward. | A button leads to the Progress check. | Visibility of system status; flow. |
+| Submitting the reflection sent learners to another page for results. | Results, the checklist and the log download now appear in place, with a link to the full results page. | Fewer steps. |
+| The checklist was a Markdown file. | A formatted two-page PDF with more content: three checklists, a seven-pattern reference, a measurement plan template to fill in, and a decision guide. Built from course.json by `generator/make_checklist.py`. | Job aid for transfer. |
+
+84 tests.
+
 ## Known limitations (candidates for future work)
 
 * **Flags are chart-level, not line-level.** On multi-line charts (default rate by product), a flag cannot specify which

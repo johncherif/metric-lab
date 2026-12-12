@@ -48,8 +48,8 @@ with Streamlit's `AppTest` harness.
 
 ## The course path and the evaluation arms
 
-The app contains the whole learning experience, in sidebar order: Quick check (before), Learn the basics,
-Scenarios 1 to 3, Quick check (after), Apply it (transfer task: Instant Credit Line Increase), Reflect, and My
+The app contains the whole learning experience, in sidebar order: Baseline check (pre-test), Learn the basics,
+Scenarios 1 to 3, Progress check (post-test), Apply it (transfer task: Instant Credit Line Increase), Reflect, and My
 results. Content lives in `content/course.json`.
 
 For the evaluation, the same app serves two arms:
@@ -63,7 +63,9 @@ logged), and `?notes=1` turns on **design notes**, short notes for reviewers nam
 each feature (also a toggle in the sidebar; off by default).
 
 `docs/Written_Guide.md` and `docs/Assessments.md` are generated from the content files, so they always match
-the app. Regenerate them after changing content:
+the app. The Launch Review Checklist PDF (`docs/Launch_Review_Checklist.pdf`) is built from `content/course.json` with
+`python -m generator.make_checklist` (needs `reportlab`, in `requirements-dev.txt`). Regenerate the docs after
+changing content:
 
 ```bash
 python -m generator.make_docs
